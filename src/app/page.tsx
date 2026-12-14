@@ -17,7 +17,7 @@ const win = () => window as unknown as W;
 
 export default function Page() {
   const { hour, setHour, panel, selected, select, quality, setQuality, units, setUnits, tiles, setTiles } = useApp();
-  useEffect(() => { fetch('/api/tiles-config').then((r) => r.json()).then((c) => c.enabled && setTiles({ available: true, token: c.token, assetId: c.assetId })).catch(() => {}); }, [setTiles]);
+  useEffect(() => { fetch('/api/tiles-config').then((r) => r.json()).then((c) => c.enabled && setTiles({ available: true, token: c.token, assetId: c.assetId, on: localStorage.getItem('hearth-view') !== 'studio' })).catch(() => {}); }, [setTiles]);
   const [gl, setGl] = useState<boolean | null>(null);
   useEffect(() => setGl(hasWebGL()), []);
   const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false);
@@ -30,7 +30,7 @@ export default function Page() {
       <div className="wordmark"><b>HEARTH</b><span>Nairobi CBD · offices</span></div>
       <div className="pills">
         <button className="pill" onClick={() => { select(null); win().hearthHome?.(); }}>Skyline</button>
-        {tiles.available && <div className="pill viewpill" role="group" aria-label="3D view">{([['Studio 3D', false], ['Google 3D', true]] as const).map(([t, v]) => <button key={t} className={tiles.on === v ? 'on' : ''} aria-pressed={tiles.on === v} onClick={() => setTiles({ on: v })}>{t}</button>)}</div>}
+        {tiles.available && <div className="pill viewpill" role="group" aria-label="3D view">{([['Studio 3D', false], ['Google 3D', true]] as const).map(([t, v]) => <button key={t} className={tiles.on === v ? 'on' : ''} aria-pressed={tiles.on === v} onClick={() => { setTiles({ on: v }); try { localStorage.setItem('hearth-view', v ? 'google' : 'studio'); } catch {} }}>{t}</button>)}</div>}
         <button className={`pill ${sheet ? 'on' : ''}`} onClick={() => { setSheet(!sheet); setGear(false); }}>Explore</button>
         <DayNightCompare />
         <button className={`pill ${gear ? 'on' : ''}`} aria-label="Settings" onClick={() => { setGear(!gear); setSheet(false); }}>⚙</button>
