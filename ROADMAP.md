@@ -30,6 +30,16 @@ Checks: upload stills → job → mock result → player; stills vs video.
 
 ## STOP — checkpoint reached. See PROGRESS.md "Waiting on Maurice".
 
+## Phase 4b — Reference UX (added from Maurice's reference site)  [ ]
+Acceptance checks (test each in browser, desktop + mobile viewport):
+- [x] Hover a building: name label (pins); click: list of available units with prices
+- [x] Unit view: floor plan (generated SVG from area, marked sample), photo gallery with tap-to-zoom, video walkthrough, clear "Back to 3D city"
+- [x] Day/night comparison slider over the same view
+- [~] Touch + mouse: layout tested in a 400px frame (bottom-sheet card); real touch gestures NOT tested on a phone
+- [x] Free walkthrough upgrade: in-browser depth-based 2.5D parallax (Depth Anything via transformers.js), Ken-Burns fallback; WebM duration fixed
+- [ ] Review generated video against the original photos; trim artifacts (reference tip)
+- [~] Day and Night viewed; Night tuned but still rough; Golden/Evening not viewed
+
 ## Phase 5 — Real AI providers (only once keys are given)  [ ]
 Checks: fal video + mesh return a real clip/GLB for one listing; failure shows a clear error; cost note in README.
 

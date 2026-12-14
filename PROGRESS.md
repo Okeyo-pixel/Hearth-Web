@@ -37,6 +37,12 @@
 - Unchecked: the "OK3YO specs" file Maurice attached to his message did not reach this session, so nothing was saved to memory.
 - Known: invisible hit volumes can block clicks on buildings behind them; Upper Hill is ~1.7 km from the home view (use the list).
 
+## Update 3 (reference UX + free video)
+Tested in Chrome: tsc pass. Unit view (generated SVG floor plan marked sample, photo gallery with lightbox, units list with prices, Back to 3D city). Free 2.5D parallax walkthrough works end to end with Depth Anything V2 small (quantised) via transformers.js: model downloads from Hugging Face on first use; on this i7 CPU it takes ~20 s per photo plus ~18 s render, and blocks the page while estimating. WebM duration fixed (18 s reported). Day/night slider works after a portal fix. Mobile: 400 px frame test only.
+Self-review: parallax on flat sample illustrations warps heavily (real photos untested); depth runs on the main thread (move to a Web Worker); night look is rough (dark ground); no check of generated video vs real photos yet; fps not measured.
+Reference page: it is a how-to article about ChatGPT/Higgsfield, not the live app, so visuals were not copied.
+Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not give API access to an app. A free Google AI Studio API key may work for image edit/generation within rate limits (unverified here); could be added as an optional provider for cleaning or restyling stills. Not built.
+
 ## Waiting on Maurice
 1. GitHub: your exact repo URL (e.g. https://github.com/<user>/Hearth-Web) and a way to authenticate (install `gh` and run `gh auth login`, or have credentials set), then I push.
 2. Re-send the OK3YO specs as text here (the attachment did not arrive).

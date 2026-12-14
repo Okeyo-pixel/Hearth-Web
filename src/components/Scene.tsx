@@ -68,7 +68,7 @@ export function Scene() {
   const flyTo = useApp((s) => s.flyTo);
   useEffect(() => { (window as unknown as { hearthHome: () => void }).hearthHome = () => flyTo({ ...HOME, dur: 2 }); }, [flyTo]);
   return (
-    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 42, near: 2, far: 14000 }} gl={{ antialias: true }} onPointerMissed={() => useApp.getState().select(null)}>
+    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 42, near: 2, far: 14000 }} gl={{ antialias: true, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
       <Lights />
       <City />
       <OrbitControls ref={controls as never} maxPolarAngle={Math.PI / 2.05} minDistance={40} maxDistance={2600} enableDamping dampingFactor={0.06} />
