@@ -10,9 +10,10 @@ type K = { h: number; el: number; az: number; sun: string; sunI: number; moonI: 
 const KEYS: K[] = [
   { h: 5,    el: -20, az: 100, sun: '#000000', sunI: 0,   moonI: 0.25, amb: 0.5,  ambC: '#5a6cb0', hor: '#1C2540', zen: '#0B1020', exp: 0.8 },
   { h: 7,    el: 10,  az: 100, sun: '#FFD8A8', sunI: 1.6, moonI: 0,    amb: 0.6,  ambC: '#ffe0c0', hor: '#F2C9A0', zen: '#8FB0D6', exp: 1.0 },
-  { h: 12,   el: 70,  az: 160, sun: '#FFFFFF', sunI: 3.0, moonI: 0,    amb: 0.7,  ambC: '#cfe2ff', hor: '#BFD8EA', zen: '#5E93C9', exp: 0.9 },
-  { h: 17.5, el: 8,   az: 255, sun: '#FFB070', sunI: 2.2, moonI: 0,    amb: 0.55, ambC: '#ffd2a8', hor: '#F6C08A', zen: '#8FA3C7', exp: 1.1 },
-  { h: 19,   el: -4,  az: 262, sun: '#FF8A5A', sunI: 0.6, moonI: 0.4,  amb: 0.5,  ambC: '#8a7fb8', hor: '#6B5A7A', zen: '#25304F', exp: 1.0 },
+  { h: 8,    el: 24,  az: 105, sun: '#FFE6C4', sunI: 2.3, moonI: 0,    amb: 0.62, ambC: '#e6eeff', hor: '#D7DFE4', zen: '#7FAED8', exp: 1.0 },
+  { h: 12,   el: 78,  az: 160, sun: '#FFFFFF', sunI: 3.2, moonI: 0,    amb: 0.75, ambC: '#d5e6ff', hor: '#C3DDF0', zen: '#4F88C8', exp: 0.88 },
+  { h: 17.5, el: 7,   az: 255, sun: '#FF9A4D', sunI: 3.0, moonI: 0,    amb: 0.4,  ambC: '#ffb98a', hor: '#F29A55', zen: '#7C8FBE', exp: 1.15 },
+  { h: 19,   el: -4,  az: 262, sun: '#FF6A4A', sunI: 0.5, moonI: 0.4,  amb: 0.45, ambC: '#7a6fb0', hor: '#8A5A78', zen: '#1E2A55', exp: 1.05 },
   { h: 22,   el: -20, az: 270, sun: '#000000', sunI: 0,   moonI: 0.25, amb: 0.5,  ambC: '#5a6cb0', hor: '#1C2540', zen: '#0B1020', exp: 0.8 },
 ];
 const C = (s: string) => new THREE.Color(s);
@@ -29,6 +30,7 @@ export function paramsAt(h: number) {
     amb: L(a.amb, b.amb), ambC: lerpC(a.ambC, b.ambC, t), hor: lerpC(a.hor, b.hor, t), zen: lerpC(a.zen, b.zen, t), exp: L(a.exp, b.exp), night,
     env: (h >= 7.5 && h < 16.5 ? 'day' : h >= 16.5 && h < 19.5 ? 'dusk' : 'night') as 'day' | 'dusk' | 'night' };
 }
+export const PICKS = [{ label: 'Morning', h: 8 }, { label: 'Day', h: 12 }, { label: 'Golden hour', h: 17.5 }, { label: 'Evening', h: 19 }, { label: 'Night', h: 22 }];
 export const nearestTod = (h: number): TimeOfDay => (Object.keys(PRESET_HOUR) as TimeOfDay[]).reduce((a, k) => (Math.abs(PRESET_HOUR[k] - h) < Math.abs(PRESET_HOUR[a] - h) ? k : a));
 export const clock = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 export const phaseLabel = (h: number) => (h < 6.5 ? 'Night' : h < 9 ? 'Morning' : h < 16 ? 'Daytime' : h < 18.5 ? 'Golden hour' : h < 19.8 ? 'Dusk' : 'Night');

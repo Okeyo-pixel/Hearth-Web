@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/lib/store';
-import { clock, HOUR_MAX, HOUR_MIN, phaseLabel } from '@/components/tod';
+import { clock, HOUR_MAX, HOUR_MIN, PICKS, phaseLabel } from '@/components/tod';
 import { ListingCard } from '@/components/ListingCard';
 import { DayNightCompare } from '@/components/DayNightCompare';
 import { UnitView } from '@/components/UnitView';
@@ -16,15 +16,10 @@ type W = { hearthHome?: () => void; hearthZoom?: (d: number) => void };
 const win = () => window as unknown as W;
 
 export default function Page() {
-  const { hour, setHour, panel, selected, select, quality, setQuality } = useApp();
+  const { hour, setHour, panel, selected, select, quality, setQuality, units, setUnits } = useApp();
   const [gl, setGl] = useState<boolean | null>(null);
   useEffect(() => setGl(hasWebGL()), []);
-  const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false), [play, setPlay] = useState(false);
-  useEffect(() => {
-    if (!play) return;
-    const id = setInterval(() => { const h = useApp.getState().hour; useApp.getState().setHour(h >= HOUR_MAX ? HOUR_MIN : Math.min(HOUR_MAX, h + 0.08)); }, 60);
-    return () => clearInterval(id);
-  }, [play]);
+  const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false);
   const fs = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); };
   const sel = selected ? heroById(selected) : null;
   if (gl === false) return <main><Fallback reason="WebGL is not available in this browser" /></main>;
@@ -41,6 +36,7 @@ export default function Page() {
       </div>
       {gear && <div className="glass pop"><h4>Settings</h4>
         <div className="row"><span>Quality</span><div className="seg">{(['low', 'high'] as const).map((q) => <button key={q} className={quality === q ? 'on' : ''} onClick={() => setQuality(q)}>{q === 'low' ? 'Fast' : 'Rich'}</button>)}</div></div>
+        <div className="row" style={{ marginTop: 10 }}><span>Units</span><div className="seg">{(['sqm', 'sqft'] as const).map((u) => <button key={u} className={units === u ? 'on' : ''} onClick={() => setUnits(u)}>{u === 'sqm' ? 'per sqm' : 'per sqft'}</button>)}</div></div>
         <p className="tiny">{disclaimer.split('.')[1]?.trim()}.</p></div>}
       {sheet && <nav className="glass sheet"><h4>Explore offices</h4>
         {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h5>{n}</h5>{heroes.filter((h) => nodeOf(h.id) === n).map((h) => { const l = listingsFor(h.id); return <button key={h.id} className={`orow ${selected === h.id ? 'on' : ''}`} onClick={() => { focusBuilding(h.id); setSheet(false); }}><span>{h.name}</span><em>{l.length ? `from ${kes(Math.min(...l.map((x) => x.rentPerSqm)))}/sqm` : 'profile'}</em></button>; })}</div>)}
@@ -49,9 +45,12 @@ export default function Page() {
       <ListingCard />
       {panel === 'walkthrough' && <UnitView />}
       <div className="glass capsule">
-        <button className="pbtn" aria-label={play ? 'Pause' : 'Play time'} onClick={() => setPlay(!play)}>{play ? '❚❚' : '▶'}</button>
+        <select className="tpick" aria-label="Time of day" value={PICKS.find((p) => Math.abs(p.h - hour) < 0.3)?.h ?? ''} onChange={(e) => setHour(+e.target.value)}>
+          {!PICKS.some((p) => Math.abs(p.h - hour) < 0.3) && <option value="">Custom</option>}
+          {PICKS.map((p) => <option key={p.h} value={p.h}>{p.label}</option>)}
+        </select>
         <span className="clk"><b>{clock(hour)}</b><small>{phaseLabel(hour)}</small></span>
-        <input type="range" min={HOUR_MIN} max={HOUR_MAX} step={0.05} value={hour} onChange={(e) => { setPlay(false); setHour(+e.target.value); }} aria-label="Time of day" />
+        <input type="range" min={HOUR_MIN} max={HOUR_MAX} step={0.05} value={hour} onChange={(e) => setHour(+e.target.value)} aria-label="Time of day" />
       </div>
       {!selected && <div className="glass zoomcap"><button aria-label="Zoom in" onClick={() => win().hearthZoom?.(120)}>+</button><button aria-label="Zoom out" onClick={() => win().hearthZoom?.(-120)}>−</button></div>}
       <div className="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>

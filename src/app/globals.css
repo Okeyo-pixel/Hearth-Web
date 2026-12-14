@@ -100,3 +100,6 @@ button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { backgroun
 .fb-box h1 { margin:0 0 6px; font:700 34px var(--f-display); letter-spacing:.3em; } .fb-box ul { list-style:none; margin:12px 0; padding:0; } .fb-box li { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--g-line); } .fb-box li em { font-style:normal; color:var(--g-mute); font-size:13px; } .fb-box li small { color:var(--g-mute); }
 
 .card { padding-top:16px; } .card .x { top:22px; right:22px; z-index:3; background:rgba(255,255,255,.92); border-radius:50%; width:30px; height:30px; padding:0; display:grid; place-items:center; } .tower-ph { background:linear-gradient(135deg,#E4DFD6,#CFC8BB) !important; color:var(--g-ink); } .tower-ph small { color:var(--g-mute) !important; }
+
+.tpick { appearance:auto; background:var(--g-ink); color:#fff; border:0; border-radius:99px; padding:9px 12px; font:600 13px var(--f-body); cursor:pointer; flex:none; }
+.wordmark { background:rgba(255,255,255,.55); backdrop-filter:blur(14px) saturate(160%); padding:8px 16px 8px 18px; border-radius:16px; box-shadow:0 4px 16px rgba(17,20,24,.12); }

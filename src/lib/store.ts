@@ -5,6 +5,7 @@ import { nearestTod, PRESET_HOUR } from '@/components/tod';
 type S = {
   tod: TimeOfDay; setTod: (t: TimeOfDay) => void;
   hour: number; setHour: (h: number) => void;
+  units: 'sqm' | 'sqft'; setUnits: (u: 'sqm' | 'sqft') => void;
   quality: 'low' | 'high'; setQuality: (q: 'low' | 'high') => void;
   selected: string | null; floor: number | null;
   select: (id: string | null, floor?: number | null) => void;
@@ -20,6 +21,7 @@ type S = {
 export const useApp = create<S>((set) => ({
   tod: 'golden', setTod: (tod) => set({ tod, hour: PRESET_HOUR[tod] }),
   hour: 17.5, setHour: (hour) => set({ hour, tod: nearestTod(hour) }),
+  units: 'sqm', setUnits: (units) => set({ units }),
   quality: 'low', setQuality: (quality) => set({ quality }),
   selected: null, floor: null,
   select: (selected, floor = null) => set({ selected, floor }),

@@ -7,7 +7,8 @@ import { LeaseCalculator } from './LeaseCalculator';
 import { kes, sqm } from '@/lib/format';
 
 export function ListingCard() {
-  const { selected, floor, setFloor, select, setPanel } = useApp();
+  const { selected, floor, setFloor, select, setPanel, units } = useApp();
+  const rate = (perSqm: number) => (units === 'sqm' ? `${kes(Math.round(perSqm))} KES/sqm/mo` : `${Math.round(perSqm / 10.7639)} KES/sqft/mo`);
   if (!selected) return null;
   const b = heroById(selected), ls = listingsFor(selected), t = towerBySlug(selected);
   const l = ls.find((x) => x.floor === floor) ?? ls[0];
@@ -30,7 +31,7 @@ export function ListingCard() {
       <div className="eyebrow">{l.node} · <span className="sample">SAMPLE DATA</span></div>
       <h2>{b.name}</h2>
       <p className="muted">{l.address} · {floorsOf(b)} floors</p>
-      <div className="units">{ls.map((x) => <button key={x.id} className={x.id === l.id ? 'on' : ''} onClick={() => setFloor(x.floor)}><b>Floor {x.floor}</b><span>{sqm(x.nla)} · {x.fitOut}</span><em>{x.unit ? `${x.unit.allInSqFt} KES/sqft all-in` : `${kes(x.rentPerSqm)}/sqm`}</em>{x.id === cheapest && <i className="best">Lowest all-in rate in this building (sample)</i>}</button>)}</div>
+      <div className="units">{ls.map((x) => <button key={x.id} className={x.id === l.id ? 'on' : ''} onClick={() => setFloor(x.floor)}><b>Floor {x.floor}</b><span>{sqm(x.nla)} · {x.fitOut}</span><em>{x.unit ? rate(x.unit.allInSqFt * 10.7639) : rate(x.rentPerSqm)}</em>{x.id === cheapest && <i className="best">Lowest all-in rate in this building (sample)</i>}</button>)}</div>
       <p className="suite">{l.suite}</p>
       <dl>
         <div><dt>Net lettable area</dt><dd>{sqm(l.nla)}</dd></div>

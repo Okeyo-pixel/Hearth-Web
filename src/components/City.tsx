@@ -70,7 +70,7 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   const target = useMemo(() => new THREE.Color(), []);
   useFrame(() => {
     uNight.value = live.night;
-    mat.emissive.lerp(target.set(isSel || isHover ? '#ff8a3c' : '#000000'), 0.15); mat.emissiveIntensity = 0.22;
+    mat.emissive.lerp(target.set(isSel || isHover ? '#ff8a3c' : '#000000'), 0.15); mat.emissiveIntensity = isSel ? 0.07 : 0.1;
   });
   const onClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); focusBuilding(l.id); };
   const hover = { onPointerOver: (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHovered(l.id); document.body.style.cursor = 'pointer'; }, onPointerOut: () => { setHovered(null); document.body.style.cursor = ''; } };
@@ -87,8 +87,8 @@ function HeroTower({ hero: l }: { hero: Hero }) {
       </mesh>
       {isSel && floor != null && (
         <mesh position={[slabW[2], Math.min(floor, floorsOf(l)) * FLOOR_H - FLOOR_H / 2, slabW[3]]}>
-          <boxGeometry args={[slabW[0] + 1.5, FLOOR_H * 0.92, slabW[1] + 1.5]} />
-          <meshBasicMaterial color="#F05A3C" transparent opacity={0.16} depthWrite={false} />
+          <boxGeometry args={[slabW[0] + 1.2, FLOOR_H * 0.3, slabW[1] + 1.2]} />
+          <meshBasicMaterial color="#F05A3C" transparent opacity={0.4} depthWrite={false} />
         </mesh>
       )}
       {!isSel && (

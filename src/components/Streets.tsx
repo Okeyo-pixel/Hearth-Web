@@ -87,7 +87,7 @@ export function StreetLights() {
     for (let s = 6; s < l; s += 42) o.push([ax + ((bx - ax) * s) / l + nx * w, az + ((bz - az) * s) / l + nz * w]); } return o.slice(0, 2500); }, []);
   useEffect(() => { const m = new THREE.Matrix4(); pts.forEach(([x, z], i) => { m.makeTranslation(x, 8.5, z); ref.current.setMatrixAt(i, m); }); ref.current.instanceMatrix.needsUpdate = true; }, [pts]);
   useFrame(() => { g.current.visible = live.night > 0.35; });
-  return <group ref={g} visible={false}><instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}><octahedronGeometry args={[2.6, 0]} /><meshBasicMaterial color="#FFD9A0" toneMapped={false} /></instancedMesh></group>;
+  return <group ref={g} visible={false}><instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}><octahedronGeometry args={[1.2, 0]} /><meshBasicMaterial color="#FFC983" toneMapped={false} transparent opacity={0.75} /></instancedMesh></group>;
 }
 
 /** Low-detail distant city outside the OSM extract so the view fills to the horizon (invented filler, not real buildings). */
