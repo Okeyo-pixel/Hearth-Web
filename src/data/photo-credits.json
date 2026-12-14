@@ -7,11 +7,11 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nairobi_showing_KICC_Times_Tower_and_City_Hall.jpg"
  },
  "kicc": {
-  "title": "File:KICC, Nairobi (20250808-P1048971).jpg",
-  "author": "Matti Blume",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:KICC,_Nairobi_(20250808-P1048971).jpg"
+  "title": "File:Kenyatta International Convention Centre.jpg",
+  "author": "Francis Akuka for the Wikimedia Foundation",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Kenyatta_International_Convention_Centre.jpg"
  },
  "teleposta-towers": {
   "title": "File:Teleposta Towers, 2025 (01).jpg",
@@ -33,5 +33,12 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Britam_tower.jpg"
+ },
+ "anniversary-towers": {
+  "title": "File:Anniversary Towers, University of Nairobi Towers, and Kenindia House, Nairobi.jpg",
+  "author": "They were provided by spartan photography Kenya",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Anniversary_Towers,_University_of_Nairobi_Towers,_and_Kenindia_House,_Nairobi.jpg"
  }
 }

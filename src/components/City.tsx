@@ -13,7 +13,7 @@ import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
 import { live } from './tod';
 import { Backdrop, Streets, StreetLights, Trees } from './Streets';
 const LandmarkModel = lazy(() => import('./landmarks').then((m) => ({ default: m.LandmarkModel })));
-const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower'].includes(id);
+const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower', 'teleposta-towers'].includes(id);
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
 function extrude(fp: Pt[], h: number) {

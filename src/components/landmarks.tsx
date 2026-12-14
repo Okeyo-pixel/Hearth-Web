@@ -18,12 +18,6 @@ export function orientedBox(fp: [number, number][]) {
 }
 const polyArea = (fp: [number, number][]) => Math.abs(fp.reduce((a, p, i) => { const q = fp[(i + 1) % fp.length]; return a + (p[0] * q[1] - q[0] * p[1]); }, 0)) / 2;
 
-/** Glass mullion/spandrel pattern; UVs are in metres/(tile size) so lines keep real scale. */
-function glassTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#9aa7ae'; g.fillRect(0, 0, 2, 64); g.fillRect(0, 60, 64, 4);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
 const TILE_X = 3.6, TILE_Y = 3.5;
 
 /** Box with metre-scaled UVs (side faces only). Origin at base centre. */
@@ -60,56 +54,71 @@ function ribbed(profile: [number, number][], ribs: number, amp: number, seg = 48
 }
 
 const concrete = new THREE.MeshStandardMaterial({ color: '#CFC8BB', roughness: 0.85, metalness: 0 });
-const terracotta = new THREE.MeshStandardMaterial({ color: '#B97C5A', roughness: 0.7, metalness: 0, side: THREE.DoubleSide });
-function glassMat(color: string, map: THREE.Texture) { return new THREE.MeshPhysicalMaterial({ color, map, metalness: 0.1, roughness: 0.12, envMapIntensity: 1.4, clearcoat: 0.6, side: THREE.DoubleSide }); }
 
-export const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower'].includes(id);
+/** Small repeating canvas pattern, used as a colour map with metre-scaled UVs. */
+function pattern(draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; draw(g);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+/** Punched-window facade: wall colour with a recessed dark window in each 3.6 x 3.5 m tile. */
+const windowGrid = (wall: string, win: string) => pattern((g) => { g.fillStyle = wall; g.fillRect(0, 0, 64, 64); g.fillStyle = win; g.fillRect(8, 16, 48, 32); });
+/** Vertical fins with dark glazing between (Teleposta-style). */
+const finGrid = (fin: string, glaze: string) => pattern((g) => { g.fillStyle = glaze; g.fillRect(0, 0, 64, 64); g.fillStyle = fin; g.fillRect(0, 0, 14, 64); g.fillStyle = '#00000022'; g.fillRect(0, 58, 64, 6); });
+/** Horizontal bands: pale balcony slab + dark glazing (KICC). */
+const bandMap = (band: string, glaze: string) => pattern((g) => { g.fillStyle = glaze; g.fillRect(0, 0, 64, 64); g.fillStyle = band; g.fillRect(0, 34, 64, 30); });
+const std = (color: string, map?: THREE.Texture, rough = 0.85) => new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : color, map, roughness: rough, metalness: 0, side: THREE.DoubleSide });
+const scaleUV = (g: THREE.BufferGeometry, su: number, sv: number) => { const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return g; };
 
-/** Procedural low-poly landmark (<15k tris each). Placed in the hero's local frame (origin = footprint centroid). */
+export const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower', 'teleposta-towers'].includes(id);
+type Group = { geos: THREE.BufferGeometry[]; mat: THREE.Material; uv?: boolean };
+
+/** Procedural low-poly landmark (<15k tris each), shaped from Wikimedia Commons reference photos. Origin = footprint centroid. */
 export function LandmarkModel({ hero }: { hero: Hero }) {
-  const parts = useMemo(() => {
-    const ob = orientedBox(hero.fp), tex = glassTexture(), h = hero.h;
-    const glass: THREE.BufferGeometry[] = [], conc: THREE.BufferGeometry[] = [], terra: THREE.BufferGeometry[] = [];
-    let gColor = '#6F95A0';
+  const built = useMemo(() => {
+    const ob = orientedBox(hero.fp), h = hero.h, w = ob.w, d = ob.d, G: Group[] = [];
+    const box = (ww: number, hh: number, dd: number, x = 0, y = 0, z = 0) => slab(ww, hh, dd, y).translate(x, 0, z);
     if (hero.id === 'kicc') {
-      const R = Math.min(Math.sqrt(polyArea(hero.fp) / Math.PI), 16) || 13;
-      terra.push(ribbed([[R * 0.98, 0], [R, h * 0.5], [R * 0.96, h * 0.74], [R * 1.5, h * 0.84], [R * 1.62, h * 0.9], [R * 1.5, h * 0.95]], 20, 0.05));
-      conc.push(new THREE.CylinderGeometry(R * 1.45, R * 1.45, 1.2, 40).translate(0, h * 0.95 + 0.6, 0));            // helipad deck
-      conc.push(new THREE.CylinderGeometry(R * 0.5, R * 0.5, 0.15, 24).translate(0, h * 0.95 + 1.3, 0));            // helipad marking disc
-      const amp = new THREE.CylinderGeometry(R * 2.3, R * 2.5, 18, 32, 1).translate(R * 4.2, 9, 0); terra.push(amp); // amphitheatre drum
-      conc.push(new THREE.ConeGeometry(R * 2.7, 16, 32).translate(R * 4.2, 18 + 8, 0));                               // cone roof
-      conc.push(new THREE.BoxGeometry(R * 2.4, 10, R * 2.0).translate(-R * 3.4, 5, 0));                               // low podium block
-      return { conc, glass, terra, ob: { ...ob, cx: 0, cz: 0, rot: 0 }, tex, gColor };
+      // Straight cylinder of pale pink balcony bands and dark glazing, glazed top band, wide dark flying-saucer helipad (photo: Commons, CC0)
+      const R = Math.min(Math.sqrt(polyArea(hero.fp) / Math.PI), 16) || 13, shaftH = h * 0.86;
+      const shaft = scaleUV(new THREE.CylinderGeometry(R, R, shaftH, 48, 1, true).translate(0, shaftH / 2, 0), 6, shaftH / 3.4);
+      G.push({ geos: [shaft], mat: std('#fff', bandMap('#D9A8A0', '#3C4348'), 0.8), uv: true });
+      G.push({ geos: [new THREE.CylinderGeometry(R * 0.98, R * 0.98, h * 0.05, 40).translate(0, shaftH + h * 0.025, 0), new THREE.CylinderGeometry(R, R, 0.8, 40).translate(0, 0.4, 0)], mat: std('#58666E', undefined, 0.3) });
+      G.push({ geos: [new THREE.CylinderGeometry(R * 1.5, R * 1.02, h * 0.06, 40).translate(0, shaftH + h * 0.05 + h * 0.03, 0), new THREE.CylinderGeometry(R * 1.12, R * 1.12, 3.2, 32).translate(0, shaftH + h * 0.11 + 1.6, 0)], mat: std('#3D3F42') });
+      G.push({ geos: [new THREE.ConeGeometry(R * 2.7, 14, 32).translate(R * 4.4, 22 + 7, 0), new THREE.CylinderGeometry(R * 2.3, R * 2.5, 22, 32).translate(R * 4.4, 11, 0)], mat: std('#6B5A4C') }); // plenary hall drum + cone
+      G.push({ geos: [new THREE.BoxGeometry(R * 2.6, 9, R * 2.2).translate(-R * 3.4, 4.5, 0)], mat: concrete });
+      return { G, ob: { ...ob, cx: 0, cz: 0, rot: 0 } };
     }
-    if (hero.id === 'times-tower') {
-      gColor = '#5E8A8A';
-      glass.push(slab(ob.w * 0.94, h, ob.d * 0.94));
-      for (let y = 6; y < h - 2; y += 11) conc.push(slab(ob.w, 1.1, ob.d, y));                                          // horizontal concrete bands
-      conc.push(slab(ob.w * 1.04, 8, ob.d * 1.04)); conc.push(slab(ob.w * 0.5, 4, ob.d * 0.5, h)); // podium + roof plant
-    } else if (hero.id === 'britam-tower') {
-      gColor = '#5E7C8C';
-      glass.push(loft(ob.w * 0.96, ob.d * 0.96, h, 0.55, 0.62)); conc.push(slab(ob.w * 1.05, 10, ob.d * 1.05));
-    } else { // uap-tower: glass shaft + stepped crown + spire
-      gColor = '#7896A3';
-      glass.push(slab(ob.w * 0.94, h * 0.9, ob.d * 0.94)); glass.push(slab(ob.w * 0.66, h * 0.07, ob.d * 0.66, h * 0.9)); glass.push(slab(ob.w * 0.38, h * 0.05, ob.d * 0.38, h * 0.97));
-      conc.push(slab(ob.w * 1.04, 9, ob.d * 1.04)); conc.push(new THREE.CylinderGeometry(0.5, 0.9, 16, 8).translate(0, h * 1.02 + 8, 0));
+    if (hero.id === 'times-tower') { // grey-beige slab with punched windows, lower podium, roof plant (photo shows it beside KICC)
+      G.push({ geos: [slab(w * 0.96, h, d * 0.96)], mat: std('#fff', windowGrid('#A9ACA3', '#4F5C5E'), 0.7), uv: true });
+      G.push({ geos: [box(w * 1.05, 9, d * 1.05), box(w * 0.55, 5, d * 0.55, 0, h)], mat: concrete });
+      return { G, ob };
     }
-    return { conc, glass, terra, ob, tex, gColor };
+    if (hero.id === 'teleposta-towers') { // twin fluted towers (taller one with mast) on a six-storey balconied podium
+      const fin = finGrid('#C7A56D', '#3A352E');
+      G.push({ geos: [box(w * 0.46, h, d * 0.72, -w * 0.22, 0, 0), box(w * 0.4, h * 0.72, d * 0.72, w * 0.26, 0, 0)], mat: std('#fff', fin, 0.8), uv: true });
+      G.push({ geos: [box(w * 1.04, 22, d * 1.04)], mat: std('#fff', bandMap('#B59B78', '#3A352E'), 0.85), uv: true });
+      G.push({ geos: [box(1.2, 26, 1.2, -w * 0.3, h, 0), box(w * 0.5, 3, d * 0.78, -w * 0.22, h)], mat: std('#7E8386') });
+      return { G, ob };
+    }
+    if (hero.id === 'britam-tower') { // rounded-rectangle shaft tapering in, grey-green glass, tall mast
+      G.push({ geos: [loft(w * 0.96, d * 0.96, h, 0.3, 0.8)], mat: std('#fff', windowGrid('#8F9B98', '#46585C'), 0.3), uv: true });
+      G.push({ geos: [box(w * 1.05, 10, d * 1.05)], mat: concrete });
+      G.push({ geos: [new THREE.CylinderGeometry(0.6, 1.1, h * 0.18, 8).translate(0, h * 1.035 + h * 0.09, 0), new THREE.CylinderGeometry(2.2, 2.2, h * 0.05, 8).translate(0, h * 1.12, 0)], mat: std('#6E7E82') });
+      return { G, ob };
+    }
+    // uap-tower: beige stone shaft with punched windows, red-brown base, setbacks, white pyramid cap + spire
+    G.push({ geos: [box(w * 0.94, h * 0.66, d * 0.94, 0, h * 0.12, 0), box(w * 0.78, h * 0.12, d * 0.78, 0, h * 0.78, 0), box(w * 0.56, h * 0.07, d * 0.56, 0, h * 0.9, 0)], mat: std('#fff', windowGrid('#CDBFA4', '#5A5C58'), 0.8), uv: true });
+    G.push({ geos: [box(w * 1.02, h * 0.12, d * 1.02)], mat: std('#fff', windowGrid('#7A4A3C', '#33261F'), 0.85), uv: true });
+    G.push({ geos: [box(w * 0.16, h * 0.62, 1.2, 0, h * 0.13, d * 0.47)], mat: std('#6F95A0', undefined, 0.2) });
+    G.push({ geos: [new THREE.ConeGeometry(Math.hypot(w, d) * 0.3, h * 0.06, 4).rotateY(Math.PI / 4).translate(0, h * 0.97 + h * 0.03, 0)], mat: std('#F2F2EE') });
+    G.push({ geos: [new THREE.CylinderGeometry(0.35, 0.7, h * 0.08, 8).translate(0, h * 1.03 + h * 0.04, 0)], mat: std('#C9CCCE') });
+    return { G, ob };
   }, [hero]);
-  const gm = useMemo(() => glassMat(parts.gColor, parts.tex), [parts]);
-  const merged = (a: THREE.BufferGeometry[], keepUv = false) => {
-    if (!a.length) return null;
-    const m = mergeGeometries(a.map((g) => { const n = g.index ? g.toNonIndexed() : g.clone(); if (!keepUv) n.deleteAttribute('uv'); return n; }), false);
-    if (!m) console.error('HEARTH: landmark geometry merge failed');
-    return m;
-  };
-  const g1 = useMemo(() => merged(parts.glass, true), [parts]), g2 = useMemo(() => merged(parts.conc), [parts]), g3 = useMemo(() => merged(parts.terra), [parts]);
-  const { ob } = parts;
+  const meshes = useMemo(() => built.G.map((x) => { const m = mergeGeometries(x.geos.map((g) => { const n = g.index ? g.toNonIndexed() : g.clone(); if (!x.uv) n.deleteAttribute('uv'); return n; }), false); if (!m) console.error('HEARTH: landmark merge failed', hero.id); return { geo: m, mat: x.mat }; }), [built, hero.id]);
+  const { ob } = built;
   return (
     <group position={[ob.cx, 0, ob.cz]} rotation={[0, ob.rot, 0]}>
-      {g1 && <mesh geometry={g1} material={gm} castShadow receiveShadow />}
-      {g2 && <mesh geometry={g2} material={concrete} castShadow receiveShadow />}
-      {g3 && <mesh geometry={g3} material={terracotta} castShadow receiveShadow />}
+      {meshes.map((m, i) => m.geo && <mesh key={i} geometry={m.geo} material={m.mat} castShadow receiveShadow />)}
     </group>
   );
 }
