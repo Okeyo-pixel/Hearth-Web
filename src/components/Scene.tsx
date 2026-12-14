@@ -125,7 +125,11 @@ export function Scene() {
   const controls = useRef<CameraControlsImpl | null>(null);
   const flyTo = useApp((s) => s.flyTo);
   const [night, setNight] = useState(false);
-  useEffect(() => { (window as unknown as { hearthHome: () => void }).hearthHome = () => flyTo({ ...HOME, dur: 1.8 }); }, [flyTo]);
+  useEffect(() => {
+    const w = window as unknown as { hearthHome: () => void; hearthZoom: (d: number) => void };
+    w.hearthHome = () => flyTo({ ...HOME, dur: 1.8 });
+    w.hearthZoom = (d) => { void controls.current?.dolly(d, true); };
+  }, [flyTo]);
   return (
     <Canvas shadows dpr={[1, 1.5]} camera={{ fov: FOV, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
       <Lights onNight={setNight} />

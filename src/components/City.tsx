@@ -90,10 +90,10 @@ function HeroTower({ hero: l }: { hero: Hero }) {
         </mesh>
       )}
       {!isSel && (
-        <Html position={[0, l.h + 16, 0]} center distanceFactor={500} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
-          <div className={`pin ${isHover ? 'hot' : ''}`} onClick={() => focusBuilding(l.id)} onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
-            <b>{l.name}</b><span>{has.length ? <>{has.length} to let · from {kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm <i>sample</i></> : 'Profile only'}</span>
-          </div>
+        <Html position={[0, l.h + 16, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
+          <button className={`hs ${isHover ? 'hot' : ''}`} aria-label={l.name} onClick={() => focusBuilding(l.id)} onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
+            <i /><span className="hs-name">{l.name}<small>{has.length ? `${has.length} to let · from ${kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm` : 'Profile only'}</small></span>
+          </button>
         </Html>
       )}
     </group>

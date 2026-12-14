@@ -1,36 +1,57 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
 import { useApp } from '@/lib/store';
-import { TOD } from '@/components/tod';
+import { clock, HOUR_MAX, HOUR_MIN, phaseLabel } from '@/components/tod';
 import { ListingCard } from '@/components/ListingCard';
 import { DayNightCompare } from '@/components/DayNightCompare';
 import { UnitView } from '@/components/UnitView';
-import { attribution, disclaimer, heroes, listingsFor, nodeOf } from '@/lib/data';
+import { attribution, disclaimer, heroById, heroes, listingsFor, nodeOf } from '@/lib/data';
 import { focusBuilding } from '@/lib/focus';
-import type { TimeOfDay } from '@/lib/types';
+import { kes } from '@/lib/format';
 
 const Scene = dynamic(() => import('@/components/Scene').then((m) => m.Scene), { ssr: false });
+type W = { hearthHome?: () => void; hearthZoom?: (d: number) => void };
+const win = () => window as unknown as W;
 
 export default function Page() {
-  const { tod, setTod, panel, selected } = useApp();
+  const { hour, setHour, panel, selected, select, quality, setQuality } = useApp();
+  const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false), [play, setPlay] = useState(false);
+  useEffect(() => {
+    if (!play) return;
+    const id = setInterval(() => { const h = useApp.getState().hour; useApp.getState().setHour(h >= HOUR_MAX ? HOUR_MIN : Math.min(HOUR_MAX, h + 0.08)); }, 60);
+    return () => clearInterval(id);
+  }, [play]);
+  const fs = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); };
+  const sel = selected ? heroById(selected) : null;
   return (
     <main>
       <Scene />
-      <header className="bar">
-        <div className="brand"><b>HEARTH</b><span>Nairobi CBD · office rentals</span></div>
-        <div className="tods">
-          {(Object.keys(TOD) as TimeOfDay[]).map((k) => <button key={k} className={tod === k ? 'on' : ''} onClick={() => setTod(k)}>{TOD[k].label}</button>)}
-          <DayNightCompare />
-          <button onClick={() => (window as unknown as { hearthHome?: () => void }).hearthHome?.()}>⌂ Skyline</button>
-        </div>
-      </header>
-      <nav className={`list ${selected ? 'has-sel' : ''}`}><h3>Offices to let <span className="sample">SAMPLE</span></h3>
-        {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h4>{n}</h4>{heroes.filter((h) => nodeOf(h.id) === n).map((h) => <button key={h.id} className={selected === h.id ? 'on' : ''} onClick={() => focusBuilding(h.id)}>{h.name}<small>{listingsFor(h.id).length || 'profile'}</small></button>)}</div>)}
-      </nav>
-      <div className="hint">Click a labelled tower · drag to orbit · scroll to zoom · right-drag to pan</div>
+      <div className="wordmark"><b>HEARTH</b><span>Nairobi CBD · offices</span></div>
+      <div className="pills">
+        <button className="pill" onClick={() => { select(null); win().hearthHome?.(); }}>Skyline</button>
+        <button className={`pill ${sheet ? 'on' : ''}`} onClick={() => { setSheet(!sheet); setGear(false); }}>Explore</button>
+        <DayNightCompare />
+        <button className={`pill ${gear ? 'on' : ''}`} aria-label="Settings" onClick={() => { setGear(!gear); setSheet(false); }}>⚙</button>
+        <button className="pill" aria-label="Fullscreen" onClick={fs}>⛶</button>
+      </div>
+      {gear && <div className="glass pop"><h4>Settings</h4>
+        <div className="row"><span>Quality</span><div className="seg">{(['low', 'high'] as const).map((q) => <button key={q} className={quality === q ? 'on' : ''} onClick={() => setQuality(q)}>{q === 'low' ? 'Fast' : 'Rich'}</button>)}</div></div>
+        <p className="tiny">{disclaimer.split('.')[1]?.trim()}.</p></div>}
+      {sheet && <nav className="glass sheet"><h4>Explore offices</h4>
+        {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h5>{n}</h5>{heroes.filter((h) => nodeOf(h.id) === n).map((h) => { const l = listingsFor(h.id); return <button key={h.id} className={`orow ${selected === h.id ? 'on' : ''}`} onClick={() => { focusBuilding(h.id); setSheet(false); }}><span>{h.name}</span><em>{l.length ? `from ${kes(Math.min(...l.map((x) => x.rentPerSqm)))}/sqm` : 'profile'}</em></button>; })}</div>)}
+      </nav>}
+      {sel && panel !== 'walkthrough' && <h1 className="bigname">{sel.name}</h1>}
       <ListingCard />
       {panel === 'walkthrough' && <UnitView />}
-      <footer className="foot"><span className="sample">SAMPLE DATA</span> {disclaimer.split('.')[1]?.trim()}. Map data {attribution}</footer>
+      <div className="glass capsule">
+        <button className="pbtn" aria-label={play ? 'Pause' : 'Play time'} onClick={() => setPlay(!play)}>{play ? '❚❚' : '▶'}</button>
+        <span className="clk"><b>{clock(hour)}</b><small>{phaseLabel(hour)}</small></span>
+        <input type="range" min={HOUR_MIN} max={HOUR_MAX} step={0.05} value={hour} onChange={(e) => { setPlay(false); setHour(+e.target.value); }} aria-label="Time of day" />
+      </div>
+      <div className="glass zoomcap"><button aria-label="Zoom in" onClick={() => win().hearthZoom?.(120)}>+</button><button aria-label="Zoom out" onClick={() => win().hearthZoom?.(-120)}>−</button></div>
+      <div className="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
+      <footer className="foot">Sample data (indicative, not real listings) · Map data {attribution}</footer>
     </main>
   );
 }
