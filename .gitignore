@@ -13,3 +13,4 @@ local-assets/
 *.safetensors
 *.ckpt
 !public/sample/*.mp4
+!public/sample/*
