@@ -25,6 +25,7 @@ function extrude(fp: Pt[], h: number) {
 const hash = (n: number) => ((Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296);
 
 export function City() {
+  const photoreal = useApp((s) => s.tiles.on);
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
   useFrame(() => { uNight.value = live.night; });
 
@@ -50,21 +51,21 @@ export function City() {
 
   return (
     <group>
-      <mesh geometry={skyline} material={mat} castShadow receiveShadow />
+      <mesh geometry={skyline} material={mat} castShadow receiveShadow visible={!photoreal} />
       {heroes.map((h) => <HeroTower key={h.id} hero={h} />)}
-      <Streets />
-      <Backdrop />
-      <Trees />
-      <StreetLights />
-      <Traffic />
-      <Ground />
-      <Ridge />
+      {!photoreal && <Streets />}
+      {!photoreal && <Backdrop />}
+      {!photoreal && <Trees />}
+      {!photoreal && <StreetLights />}
+      {!photoreal && <Traffic />}
+      {!photoreal && <Ground />}
+      {!photoreal && <Ridge />}
     </group>
   );
 }
 
 function HeroTower({ hero: l }: { hero: Hero }) {
-  const { setHovered, hovered, selected, floor } = useApp(), cl = useApp((s) => s.clusters[l.id]);
+  const photoreal = useApp((s) => s.tiles.on), { setHovered, hovered, selected, floor } = useApp(), cl = useApp((s) => s.clusters[l.id]);
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
   const geo = useMemo(() => prepMassing(extrude(l.fp, l.h).toNonIndexed(), hash(l.osmId), l.h, PALETTE[2]), [l]);
   const isSel = selected === l.id, isHover = hovered === l.id;
@@ -79,7 +80,7 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      {hasLandmark(l.id)
+      {photoreal ? null : hasLandmark(l.id)
         ? <Suspense fallback={<mesh geometry={geo} material={mat} castShadow onClick={onClick} {...hover} />}><group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group></Suspense>
         : <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />}
       {/* Oversized invisible hit volume: easy to click from the overview */}

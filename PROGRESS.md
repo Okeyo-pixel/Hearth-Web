@@ -90,3 +90,7 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - **E**: hotspot clustering (count dot, click to zoom in); phone: one row of buttons (Day/night compare hidden on phone), wordmark backed; HDRIs load one at a time, current one first. Phone width NOT yet tested.
 - Live site already contains the time picker (checked: page HTML has it); Maurice's screenshots predate that deploy.
 - **FPS on this PC (1536 px, Iris Xe, DPR auto-dropped to 1): golden 35, day 41, evening 45; ~600k tris incl. shadow pass: below the 50-60 target.**
+- **F Google 3D tiles mode (written, UNTESTED with a real token)**: `src/components/Tiles3D.tsx` (3d-tiles-renderer + CesiumIonAuthPlugin asset 2275207 + Draco + ReorientationPlugin at the scene origin), `/api/tiles-config` returns a token only if `CESIUM_ION_TOKEN` is set in `.env.local`; Settings then shows 'Photoreal 3D (Google)' On/Off, and the custom city hides while it is on (hotspots stay). Off and invisible with no token (checked: `{enabled:false}`). Maurice must create the Cesium token himself and confirm Nairobi coverage; the token is sent to the browser (restrict it to the site URL). Google attribution text shown while on.
+- Phone width (400 px iframe): one row of buttons, wordmark backed, time capsule fits. Not tested on a real phone.
+- `next build` passes. Dev server stopped (was mine, PID 18224).
+- Not checked by me this round: Night view and a selected ICEA after the changes; Evening, Day, Golden viewed.

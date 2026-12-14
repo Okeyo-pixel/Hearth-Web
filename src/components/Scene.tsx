@@ -8,6 +8,7 @@ import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { City } from './City';
+import { Tiles3D } from './Tiles3D';
 import { live, paramsAt } from './tod';
 import { useApp } from '@/lib/store';
 import { heroes } from '@/lib/data';
@@ -147,7 +148,7 @@ export function Scene() {
   const controls = useRef<CameraControlsImpl | null>(null);
   const flyTo = useApp((s) => s.flyTo);
   const [night, setNight] = useState(false), [ready, setReady] = useState(false);
-  const [dpr, setDpr] = useState(1.5);
+  const [dpr, setDpr] = useState(1.5), tiles = useApp((s) => s.tiles);
   useEffect(() => {
     const w = window as unknown as { hearthHome: () => void; hearthZoom: (d: number) => void };
     w.hearthHome = () => flyTo({ ...HOME, dur: 1.8 });
@@ -159,6 +160,7 @@ export function Scene() {
       <AdaptiveDpr pixelated={false} />
       <Lights onNight={setNight} onReady={() => setReady(true)} />
       <City />
+      {tiles.on && tiles.token && <Tiles3D token={tiles.token} assetId={tiles.assetId ?? '2275207'} />}
       <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
       <CameraRig controls={controls} />
       <Clusterer />

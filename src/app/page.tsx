@@ -16,7 +16,8 @@ type W = { hearthHome?: () => void; hearthZoom?: (d: number) => void };
 const win = () => window as unknown as W;
 
 export default function Page() {
-  const { hour, setHour, panel, selected, select, quality, setQuality, units, setUnits } = useApp();
+  const { hour, setHour, panel, selected, select, quality, setQuality, units, setUnits, tiles, setTiles } = useApp();
+  useEffect(() => { fetch('/api/tiles-config').then((r) => r.json()).then((c) => c.enabled && setTiles({ available: true, token: c.token, assetId: c.assetId })).catch(() => {}); }, [setTiles]);
   const [gl, setGl] = useState<boolean | null>(null);
   useEffect(() => setGl(hasWebGL()), []);
   const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false);
@@ -37,6 +38,7 @@ export default function Page() {
       {gear && <div className="glass pop"><h4>Settings</h4>
         <div className="row"><span>Quality</span><div className="seg">{(['low', 'high'] as const).map((q) => <button key={q} className={quality === q ? 'on' : ''} onClick={() => setQuality(q)}>{q === 'low' ? 'Fast' : 'Rich'}</button>)}</div></div>
         <div className="row" style={{ marginTop: 10 }}><span>Units</span><div className="seg">{(['sqm', 'sqft'] as const).map((u) => <button key={u} className={units === u ? 'on' : ''} onClick={() => setUnits(u)}>{u === 'sqm' ? 'per sqm' : 'per sqft'}</button>)}</div></div>
+        {tiles.available && <div className="row" style={{ marginTop: 10 }}><span>Photoreal 3D (Google)</span><div className="seg">{[false, true].map((v) => <button key={String(v)} className={tiles.on === v ? 'on' : ''} onClick={() => setTiles({ on: v })}>{v ? 'On' : 'Off'}</button>)}</div></div>}
         <p className="tiny">{disclaimer.split('.')[1]?.trim()}.</p></div>}
       {sheet && <nav className="glass sheet"><h4>Explore offices</h4>
         {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h5>{n}</h5>{heroes.filter((h) => nodeOf(h.id) === n).map((h) => { const l = listingsFor(h.id); return <button key={h.id} className={`orow ${selected === h.id ? 'on' : ''}`} onClick={() => { focusBuilding(h.id); setSheet(false); }}><span>{h.name}</span><em>{l.length ? `from ${kes(Math.min(...l.map((x) => x.rentPerSqm)))}/sqm` : 'profile'}</em></button>; })}</div>)}
@@ -54,7 +56,7 @@ export default function Page() {
       </div>
       {!selected && <div className="glass zoomcap"><button aria-label="Zoom in" onClick={() => win().hearthZoom?.(120)}>+</button><button aria-label="Zoom out" onClick={() => win().hearthZoom?.(-120)}>−</button></div>}
       <div className="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
-      <footer className="foot">Sample data (indicative, not real listings) · Map data {attribution} · <a href="/credits">Photo credits</a></footer>
+      <footer className="foot">Sample data (indicative, not real listings) · Map data {attribution}{tiles.on ? ' · Imagery © Google' : ''} · <a href="/credits">Photo credits</a></footer>
     </main>
   );
 }
