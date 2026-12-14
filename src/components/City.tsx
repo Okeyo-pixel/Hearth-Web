@@ -9,7 +9,7 @@ import type { Hero, Pt } from '@/lib/types';
 import { useApp } from '@/lib/store';
 import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
-import { makeWindowTextures } from './textures';
+import { makeMassingMaterial, nightAmount, PALETTE, prepMassing } from './massing';
 import { TOD } from './tod';
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
@@ -22,29 +22,23 @@ function extrude(fp: Pt[], h: number) {
 const hash = (n: number) => ((Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296);
 
 export function City() {
-  const tex = useMemo(() => {
-    const t = makeWindowTextures();
-    for (const x of [t.map, t.emissiveMap]) x.repeat.set(1 / 14.4, 1 / 15.2);
-    return t;
-  }, []);
-  const winMat = useRef<THREE.MeshStandardMaterial>(null!);
+  const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
   const tod = useApp((s) => s.tod);
-  useFrame((_, dt) => { winMat.current.emissiveIntensity = THREE.MathUtils.damp(winMat.current.emissiveIntensity, TOD[tod].windows, 2, dt); });
+  useFrame((_, dt) => { uNight.value = THREE.MathUtils.damp(uNight.value, nightAmount(TOD[tod].windows), 2, dt); });
 
-  // All non-hero OSM buildings merged into one mesh = one draw call.
+  // All non-hero OSM buildings merged into one mesh = one draw call. Plain concrete massing; windows are procedural (night only).
   const skyline = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
     for (const b of buildings) {
       if (heroIds.has(b.id) || b.fp.length < 3) continue;
-      const h = b.h ?? 9 + hash(b.id) * 24;
+      const h = b.h ?? 9 + hash(b.id) * 24, base = PALETTE[Math.floor(hash(b.id + 1) * PALETTE.length)];
       try {
-        const g = extrude(b.fp, h).toNonIndexed();
-        const c = new THREE.Color().setHSL(0.58, 0.05 + hash(b.id + 1) * 0.07, 0.55 + hash(b.id + 2) * 0.25);
-        const n = g.attributes.position.count, col = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-        g.deleteAttribute('uv1' as never);
-        geos.push(g);
+        geos.push(prepMassing(extrude(b.fp, h).toNonIndexed(), hash(b.id + 3), h, base));
+        if (h > 35 && b.fp.length >= 4) { // rooftop plant box
+          const cx = b.fp.reduce((a, p) => a + p[0], 0) / b.fp.length, cz = b.fp.reduce((a, p) => a + p[1], 0) / b.fp.length;
+          const box = new THREE.BoxGeometry(4 + hash(b.id + 4) * 3, 3, 3 + hash(b.id + 5) * 3).toNonIndexed(); box.translate(cx, h + 1.5, cz);
+          geos.push(prepMassing(box, hash(b.id + 3), 0, base));
+        }
       } catch { /* degenerate footprint, skip */ }
     }
     return mergeGeometries(geos)!;
@@ -52,10 +46,8 @@ export function City() {
 
   return (
     <group>
-      <mesh geometry={skyline} castShadow receiveShadow>
-        <meshStandardMaterial ref={winMat} map={tex.map} emissiveMap={tex.emissiveMap} emissive="#fff" emissiveIntensity={0} vertexColors roughness={0.6} metalness={0.1} side={THREE.DoubleSide} />
-      </mesh>
-      {heroes.map((h) => <HeroTower key={h.id} hero={h} map={tex.map} emissiveMap={tex.emissiveMap} />)}
+      <mesh geometry={skyline} material={mat} castShadow receiveShadow />
+      {heroes.map((h) => <HeroTower key={h.id} hero={h} />)}
       <Roads />
       <Traffic />
       <Ground />
@@ -64,25 +56,23 @@ export function City() {
   );
 }
 
-function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Texture; emissiveMap: THREE.Texture }) {
+function HeroTower({ hero: l }: { hero: Hero }) {
   const { setHovered, hovered, selected, floor, tod } = useApp();
-  const mat = useRef<THREE.MeshStandardMaterial>(null!);
-  const geo = useMemo(() => extrude(l.fp, l.h), [l]);
+  const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
+  const geo = useMemo(() => prepMassing(extrude(l.fp, l.h).toNonIndexed(), hash(l.osmId), l.h, PALETTE[2]), [l]);
   const isSel = selected === l.id, isHover = hovered === l.id;
   const has = listingsFor(l.id);
   const target = useMemo(() => new THREE.Color(), []);
   useFrame((_, dt) => {
-    mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, TOD[tod].windows, 2, dt);
-    mat.current.color.lerp(target.set(isSel || isHover ? '#ffe2b8' : '#d7e3ee'), 0.15);
+    uNight.value = THREE.MathUtils.damp(uNight.value, nightAmount(TOD[tod].windows), 2, dt);
+    mat.emissive.lerp(target.set(isSel || isHover ? '#ff8a3c' : '#000000'), 0.15); mat.emissiveIntensity = 0.22;
   });
   const onClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); focusBuilding(l.id); };
   const hover = { onPointerOver: (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHovered(l.id); document.body.style.cursor = 'pointer'; }, onPointerOut: () => { setHovered(null); document.body.style.cursor = ''; } };
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      <mesh geometry={geo} castShadow receiveShadow onClick={onClick} {...hover}>
-        <meshStandardMaterial ref={mat} map={map} emissiveMap={emissiveMap} emissive="#fff" emissiveIntensity={0} roughness={0.4} metalness={0.05} side={THREE.DoubleSide} />
-      </mesh>
+      <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />
       {/* Oversized invisible hit volume: easy to click from the overview */}
       <mesh position={[slabW[2], (l.h + 30) / 2, slabW[3]]} onClick={onClick} {...hover}>
         <boxGeometry args={[slabW[0] + 24, l.h + 30, slabW[1] + 24]} />

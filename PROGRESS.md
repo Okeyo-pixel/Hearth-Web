@@ -57,3 +57,6 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 2. Video provider choice: paid fal.ai key, or free local ComfyUI (Wan/SVD)? Phase 5 is blocked on this.
 3. Real listings and photos, if you have them (current data is sample).
 4. Whether to keep 3 hero buildings or add more.
+
+## Style brief progress (docs/STYLE_BRIEF.md)
+- **Item 1 done** (plain massing + sparse seeded night windows). Checked in Chrome on this Iris Xe PC: day 45 fps, night 58 fps (3 s probe, 1536 px window). Self-review vs "Done when": met. Weak: night ground/roads invisible until items 3–4; window lines are thin; parapets skipped (rooftop boxes only on >35 m buildings). Browser overlay shows "2 issues": to inspect in item 9.
