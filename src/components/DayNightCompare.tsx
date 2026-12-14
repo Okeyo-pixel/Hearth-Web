@@ -9,11 +9,11 @@ export function DayNightCompare() {
   const [shots, setShots] = useState<{ day: string; night: string } | null>(null), [busy, setBusy] = useState(false), [pos, setPos] = useState(50);
   const box = useRef<HTMLDivElement>(null);
   const run = async () => {
-    const { tod, setTod } = useApp.getState(), cv = document.querySelector('main canvas') as HTMLCanvasElement; if (!cv) return;
+    const { hour, setHour } = useApp.getState(), cv = document.querySelector('main canvas') as HTMLCanvasElement; if (!cv) return;
     setBusy(true);
-    setTod('day'); await wait(3500); const day = cv.toDataURL('image/jpeg', 0.9);
-    setTod('night'); await wait(3500); const night = cv.toDataURL('image/jpeg', 0.9);
-    setTod(tod); setShots({ day, night }); setBusy(false);
+    setHour(12); await wait(3500); const day = cv.toDataURL('image/jpeg', 0.9);
+    setHour(22); await wait(3500); const night = cv.toDataURL('image/jpeg', 0.9);
+    setHour(hour); setShots({ day, night }); setBusy(false);
   };
   const move = (e: React.PointerEvent) => { if (e.buttons === 0 && e.pointerType === 'mouse') return; const r = box.current!.getBoundingClientRect(); setPos(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))); };
   return (<>

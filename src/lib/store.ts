@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import type { Cam, Job, TimeOfDay } from './types';
+import { nearestTod, PRESET_HOUR } from '@/components/tod';
 
 type S = {
   tod: TimeOfDay; setTod: (t: TimeOfDay) => void;
+  hour: number; setHour: (h: number) => void;
+  quality: 'low' | 'high'; setQuality: (q: 'low' | 'high') => void;
   selected: string | null; floor: number | null;
   select: (id: string | null, floor?: number | null) => void;
   setFloor: (f: number) => void;
@@ -15,7 +18,9 @@ type S = {
   panel: 'none' | 'walkthrough'; setPanel: (p: S['panel']) => void;
 };
 export const useApp = create<S>((set) => ({
-  tod: 'day', setTod: (tod) => set({ tod }),
+  tod: 'day', setTod: (tod) => set({ tod, hour: PRESET_HOUR[tod] }),
+  hour: 12, setHour: (hour) => set({ hour, tod: nearestTod(hour) }),
+  quality: 'low', setQuality: (quality) => set({ quality }),
   selected: null, floor: null,
   select: (selected, floor = null) => set({ selected, floor }),
   setFloor: (floor) => set({ floor }),

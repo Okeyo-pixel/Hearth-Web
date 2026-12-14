@@ -9,8 +9,8 @@ import type { Hero, Pt } from '@/lib/types';
 import { useApp } from '@/lib/store';
 import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
-import { makeMassingMaterial, nightAmount, PALETTE, prepMassing } from './massing';
-import { TOD } from './tod';
+import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
+import { live } from './tod';
 import { hasLandmark, LandmarkModel } from './landmarks';
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
@@ -24,8 +24,7 @@ const hash = (n: number) => ((Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0) / 429
 
 export function City() {
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
-  const tod = useApp((s) => s.tod);
-  useFrame((_, dt) => { uNight.value = THREE.MathUtils.damp(uNight.value, nightAmount(TOD[tod].windows), 2, dt); });
+  useFrame(() => { uNight.value = live.night; });
 
   // All non-hero OSM buildings merged into one mesh = one draw call. Plain concrete massing; windows are procedural (night only).
   const skyline = useMemo(() => {
@@ -58,14 +57,14 @@ export function City() {
 }
 
 function HeroTower({ hero: l }: { hero: Hero }) {
-  const { setHovered, hovered, selected, floor, tod } = useApp();
+  const { setHovered, hovered, selected, floor } = useApp();
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
   const geo = useMemo(() => prepMassing(extrude(l.fp, l.h).toNonIndexed(), hash(l.osmId), l.h, PALETTE[2]), [l]);
   const isSel = selected === l.id, isHover = hovered === l.id;
   const has = listingsFor(l.id);
   const target = useMemo(() => new THREE.Color(), []);
-  useFrame((_, dt) => {
-    uNight.value = THREE.MathUtils.damp(uNight.value, nightAmount(TOD[tod].windows), 2, dt);
+  useFrame(() => {
+    uNight.value = live.night;
     mat.emissive.lerp(target.set(isSel || isHover ? '#ff8a3c' : '#000000'), 0.15); mat.emissiveIntensity = 0.22;
   });
   const onClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); focusBuilding(l.id); };
@@ -121,8 +120,7 @@ function Roads() {
 /** Instanced cars following real OSM road polylines. */
 const N_CARS = 160;
 function Traffic() {
-  const ref = useRef<THREE.InstancedMesh>(null!);
-  const tod = useApp((s) => s.tod);
+  const ref = useRef<THREE.InstancedMesh>(null!), carMat = useRef<THREE.MeshStandardMaterial>(null!);
   const cars = useMemo(() => {
     const r = rng(3), main = roads.filter((x) => ['trunk', 'primary', 'secondary'].includes(x.cls) && x.pts.length > 1);
     return Array.from({ length: N_CARS }, () => {
@@ -134,6 +132,7 @@ function Traffic() {
   useEffect(() => { cars.forEach((c, i) => ref.current.setColorAt(i, c.color)); ref.current.instanceColor!.needsUpdate = true; }, [cars]);
   const m = useMemo(() => new THREE.Matrix4(), []), q = useMemo(() => new THREE.Quaternion(), []), up = new THREE.Vector3(0, 1, 0);
   useFrame((_, dt) => {
+    carMat.current.emissiveIntensity = live.night * 0.9;
     cars.forEach((c, i) => {
       c.s = (c.s + c.dir * c.v * Math.min(dt, 0.1) + c.total) % c.total;
       let s = c.s, k = 0; while (k < c.lens.length - 1 && s > c.lens[k]) s -= c.lens[k++];
@@ -147,7 +146,7 @@ function Traffic() {
   });
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, N_CARS]} frustumCulled={false} castShadow>
-      <boxGeometry /><meshStandardMaterial emissive="#ffe9b0" emissiveIntensity={TOD[tod].lights * 0.9} roughness={0.4} metalness={0.6} />
+      <boxGeometry /><meshStandardMaterial ref={carMat} emissive="#ffe9b0" emissiveIntensity={0} roughness={0.5} metalness={0.2} />
     </instancedMesh>
   );
 }

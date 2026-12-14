@@ -37,3 +37,6 @@ robots.txt is not the site's terms of use; a permissive robots.txt does not auth
 
 ## Tower unit data (`src/data/towers.ts`)
 All sizes, rents, service charges, parking and fit-out are **sample**. The UI shows "Sample data: no live source yet". No badge names a portal/agency or claims savings unless an offer was actually collected (`provenance` is `partner-feed`/`collected`). The "lowest all-in rate" badge compares sample units inside one building only.
+
+## HDRI environment maps (public/hdri/, 1k)
+Poly Haven, CC0 (no attribution required; credited anyway): `day.hdr` = Kloofendal 48d Partly Cloudy (Pure Sky); `dusk.hdr` = Evening Road 01 (Pure Sky); `night.hdr` = Dikhololo Night (Greg Zaal). Source: https://polyhaven.com
