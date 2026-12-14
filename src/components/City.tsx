@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -12,7 +12,8 @@ import { focusBuilding } from '@/lib/focus';
 import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
 import { live } from './tod';
 import { Streets, StreetLights, Trees } from './Streets';
-import { hasLandmark, LandmarkModel } from './landmarks';
+const LandmarkModel = lazy(() => import('./landmarks').then((m) => ({ default: m.LandmarkModel })));
+const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower'].includes(id);
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
 function extrude(fp: Pt[], h: number) {
@@ -76,7 +77,7 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   return (
     <group position={[l.x, 0, l.z]}>
       {hasLandmark(l.id)
-        ? <group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group>
+        ? <Suspense fallback={<mesh geometry={geo} material={mat} castShadow onClick={onClick} {...hover} />}><group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group></Suspense>
         : <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />}
       {/* Oversized invisible hit volume: easy to click from the overview */}
       <mesh position={[slabW[2], (l.h + 30) / 2, slabW[3]]} onClick={onClick} {...hover}>

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CameraControls, Stars } from '@react-three/drei';
+import { AdaptiveDpr, CameraControls, PerformanceMonitor, Stars } from '@react-three/drei';
 import type CameraControlsImpl from 'camera-controls';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
@@ -29,7 +29,7 @@ function Sky({ dome }: { dome: React.RefObject<THREE.ShaderMaterial | null> }) {
   );
 }
 
-function Lights({ onNight }: { onNight: (b: boolean) => void }) {
+function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: () => void }) {
   const sun = useRef<THREE.DirectionalLight>(null!), moon = useRef<THREE.DirectionalLight>(null!), amb = useRef<THREE.AmbientLight>(null!);
   const dome = useRef<THREE.ShaderMaterial>(null), stars = useRef<THREE.Group>(null!);
   const { scene, gl } = useThree();
@@ -38,9 +38,9 @@ function Lights({ onNight }: { onNight: (b: boolean) => void }) {
   const v = useRef({ dir: new THREE.Vector3(), tmp: new THREE.Vector3(), tgt: new THREE.Vector3() }).current;
 
   useEffect(() => {
-    scene.fog = new THREE.FogExp2('#c6d8e8', 0.00035); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
+    (window as unknown as { __hearthGL: THREE.WebGLRenderer }).__hearthGL = gl; scene.fog = new THREE.FogExp2('#c6d8e8', 0.00035); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
     const pm = new THREE.PMREMGenerator(gl), ld = new RGBELoader(); let dead = false;
-    (['day', 'dusk', 'night'] as const).forEach((k) => ld.load(`/hdri/${k}.hdr`, (t) => { if (dead) return; envs.current[k] = pm.fromEquirectangular(t).texture; t.dispose(); if (k === 'day') scene.environment = envs.current.day!; }));
+    (['day', 'dusk', 'night'] as const).forEach((k) => ld.load(`/hdri/${k}.hdr`, (t) => { if (dead) return; envs.current[k] = pm.fromEquirectangular(t).texture; t.dispose(); onReady(); if (k === 'day') scene.environment = envs.current.day!; }));
     return () => { dead = true; pm.dispose(); };
   }, [scene, gl]);
 
@@ -124,19 +124,23 @@ function CameraRig({ controls }: { controls: React.RefObject<CameraControlsImpl 
 export function Scene() {
   const controls = useRef<CameraControlsImpl | null>(null);
   const flyTo = useApp((s) => s.flyTo);
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState(false), [ready, setReady] = useState(false);
+  const [dpr, setDpr] = useState(1.5);
   useEffect(() => {
     const w = window as unknown as { hearthHome: () => void; hearthZoom: (d: number) => void };
     w.hearthHome = () => flyTo({ ...HOME, dur: 1.8 });
     w.hearthZoom = (d) => { void controls.current?.dolly(d, true); };
   }, [flyTo]);
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: FOV, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
-      <Lights onNight={setNight} />
+    <><Canvas shadows dpr={dpr} camera={{ fov: FOV, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
+      <PerformanceMonitor onDecline={() => { setDpr(1); useApp.getState().setQuality('low'); }} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
+      <AdaptiveDpr pixelated={false} />
+      <Lights onNight={setNight} onReady={() => setReady(true)} />
       <City />
       <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
       <CameraRig controls={controls} />
       <Post night={night} />
     </Canvas>
+    <div className={`veil ${ready ? 'gone' : ''}`}><b>HEARTH</b><span>Loading Nairobi…</span></div></>
   );
 }

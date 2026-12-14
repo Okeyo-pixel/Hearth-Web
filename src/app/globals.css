@@ -92,3 +92,5 @@ button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { backgroun
   .card { top:auto; bottom:0; left:0; right:0; width:auto; max-height:58vh; border-radius:22px 22px 0 0; z-index:40; } .bigname { font-size:44px; bottom:auto; top:70px; max-width:90vw; }
   .capsule { bottom:70px; width:calc(100vw - 24px); } .zoomcap { display:none; } .hint { display:none; }
 }
+
+.veil { position:fixed; inset:0; z-index:80; display:grid; place-content:center; text-align:center; background:#E9E4DA; color:#111418; transition:opacity .7s; } .veil.gone { opacity:0; pointer-events:none; } .veil b { font:700 40px var(--f-display); letter-spacing:.35em; } .veil span { color:#5B6270; font-size:13px; }
