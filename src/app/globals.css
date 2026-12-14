@@ -107,3 +107,5 @@ button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { backgroun
 
 .hs.multi { background:var(--g-acc) !important; width:32px; height:32px; } .hs.multi b { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font:600 14px var(--f-body); }
 @media (max-width:800px) { .pills { flex-wrap:nowrap; max-width:none; gap:6px; } .pills .pill { padding:8px 12px; font-size:13px; } .pills .dn { display:none; } .wordmark b { font-size:20px; } }
+.viewpill { display:flex; padding:3px; gap:2px; } .viewpill button { border:0; border-radius:99px; background:transparent; color:inherit; font:inherit; padding:5px 12px; cursor:pointer; white-space:nowrap; } .viewpill button.on { background:var(--g-acc); color:#fff; }
+@media (max-width:800px) { .pills .viewpill { position:absolute; top:46px; right:0; padding:2px; } .pills .viewpill button { padding:6px 9px; font-size:12px; } }

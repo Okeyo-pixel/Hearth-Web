@@ -30,6 +30,7 @@ export default function Page() {
       <div className="wordmark"><b>HEARTH</b><span>Nairobi CBD · offices</span></div>
       <div className="pills">
         <button className="pill" onClick={() => { select(null); win().hearthHome?.(); }}>Skyline</button>
+        {tiles.available && <div className="pill viewpill" role="group" aria-label="3D view">{([['Studio 3D', false], ['Google 3D', true]] as const).map(([t, v]) => <button key={t} className={tiles.on === v ? 'on' : ''} aria-pressed={tiles.on === v} onClick={() => setTiles({ on: v })}>{t}</button>)}</div>}
         <button className={`pill ${sheet ? 'on' : ''}`} onClick={() => { setSheet(!sheet); setGear(false); }}>Explore</button>
         <DayNightCompare />
         <button className={`pill ${gear ? 'on' : ''}`} aria-label="Settings" onClick={() => { setGear(!gear); setSheet(false); }}>⚙</button>
@@ -38,7 +39,6 @@ export default function Page() {
       {gear && <div className="glass pop"><h4>Settings</h4>
         <div className="row"><span>Quality</span><div className="seg">{(['low', 'high'] as const).map((q) => <button key={q} className={quality === q ? 'on' : ''} onClick={() => setQuality(q)}>{q === 'low' ? 'Fast' : 'Rich'}</button>)}</div></div>
         <div className="row" style={{ marginTop: 10 }}><span>Units</span><div className="seg">{(['sqm', 'sqft'] as const).map((u) => <button key={u} className={units === u ? 'on' : ''} onClick={() => setUnits(u)}>{u === 'sqm' ? 'per sqm' : 'per sqft'}</button>)}</div></div>
-        {tiles.available && <div className="row" style={{ marginTop: 10 }}><span>Photoreal 3D (Google)</span><div className="seg">{[false, true].map((v) => <button key={String(v)} className={tiles.on === v ? 'on' : ''} onClick={() => setTiles({ on: v })}>{v ? 'On' : 'Off'}</button>)}</div></div>}
         <p className="tiny">{disclaimer.split('.')[1]?.trim()}.</p></div>}
       {sheet && <nav className="glass sheet"><h4>Explore offices</h4>
         {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h5>{n}</h5>{heroes.filter((h) => nodeOf(h.id) === n).map((h) => { const l = listingsFor(h.id); return <button key={h.id} className={`orow ${selected === h.id ? 'on' : ''}`} onClick={() => { focusBuilding(h.id); setSheet(false); }}><span>{h.name}</span><em>{l.length ? `from ${kes(Math.min(...l.map((x) => x.rentPerSqm)))}/sqm` : 'profile'}</em></button>; })}</div>)}

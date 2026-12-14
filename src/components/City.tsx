@@ -11,6 +11,7 @@ import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
 import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
 import { live } from './tod';
+import { GLB_SLUG, GlbTower } from './GlbTower';
 import { Backdrop, Streets, StreetLights, Trees } from './Streets';
 const LandmarkModel = lazy(() => import('./landmarks').then((m) => ({ default: m.LandmarkModel })));
 const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower', 'teleposta-towers'].includes(id);
@@ -80,9 +81,16 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      {photoreal ? null : hasLandmark(l.id)
-        ? <Suspense fallback={<mesh geometry={geo} material={mat} castShadow onClick={onClick} {...hover} />}><group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group></Suspense>
-        : <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />}
+      {photoreal ? null : (() => {
+        const plain = <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />;
+        const proc = hasLandmark(l.id)
+          ? <Suspense fallback={<mesh geometry={geo} material={mat} castShadow onClick={onClick} {...hover} />}><group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group></Suspense>
+          : plain;
+        // Studio 3D: a hand-made .glb replaces the procedural tower once its file exists; otherwise the procedural one stays.
+        return GLB_SLUG[l.id]
+          ? <GlbTower heroId={l.id} fallback={proc} />
+          : proc;
+      })()}
       {/* Oversized invisible hit volume: easy to click from the overview */}
       <mesh position={[slabW[2], (l.h + 30) / 2, slabW[3]]} onClick={onClick} {...hover}>
         <boxGeometry args={[slabW[0] + 24, l.h + 30, slabW[1] + 24]} />
