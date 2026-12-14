@@ -103,3 +103,6 @@ button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { backgroun
 
 .tpick { appearance:auto; background:var(--g-ink); color:#fff; border:0; border-radius:99px; padding:9px 12px; font:600 13px var(--f-body); cursor:pointer; flex:none; }
 .wordmark { background:rgba(255,255,255,.55); backdrop-filter:blur(14px) saturate(160%); padding:8px 16px 8px 18px; border-radius:16px; box-shadow:0 4px 16px rgba(17,20,24,.12); }
+
+.hs.multi { background:var(--g-acc) !important; width:32px; height:32px; } .hs.multi b { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font:600 14px var(--f-body); }
+@media (max-width:800px) { .pills { flex-wrap:nowrap; max-width:none; gap:6px; } .pills .pill { padding:8px 12px; font-size:13px; } .pills .dn { display:none; } .wordmark b { font-size:20px; } }

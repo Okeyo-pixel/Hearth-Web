@@ -10,6 +10,7 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { City } from './City';
 import { live, paramsAt } from './tod';
 import { useApp } from '@/lib/store';
+import { heroes } from '@/lib/data';
 
 /** Landing shot: low, near eye level from Upper Hill (Rahimtulla area) looking north-east at the CBD skyline. */
 const HOME = { pos: [-560, 300, 1480] as [number, number, number], target: [140, 50, 200] as [number, number, number] };
@@ -38,9 +39,11 @@ function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: 
   const v = useRef({ dir: new THREE.Vector3(), tmp: new THREE.Vector3(), tgt: new THREE.Vector3() }).current;
 
   useEffect(() => {
-    (window as unknown as { __hearthGL: THREE.WebGLRenderer }).__hearthGL = gl; scene.fog = new THREE.FogExp2('#c6d8e8', 0.00009); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
+    (window as unknown as { __hearthGL: THREE.WebGLRenderer }).__hearthGL = gl; scene.fog = new THREE.FogExp2('#c6d8e8', 0.00016); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
     const pm = new THREE.PMREMGenerator(gl), ld = new RGBELoader(); let dead = false;
-    (['day', 'dusk', 'night'] as const).forEach((k) => ld.load(`/hdri/${k}.hdr`, (t) => { if (dead) return; envs.current[k] = pm.fromEquirectangular(t).texture; t.dispose(); onReady(); if (k === 'day') scene.environment = envs.current.day!; }));
+    const order = (['dusk', 'day', 'night'] as const), first = paramsAt(useApp.getState().hour).env, seq = [first, ...order.filter((k) => k !== first)];
+    const next = (i: number) => { if (dead || i >= seq.length) return; const k = seq[i]; ld.load(`/hdri/${k}.hdr`, (t) => { if (dead) return; envs.current[k] = pm.fromEquirectangular(t).texture; t.dispose(); if (i === 0) { scene.environment = envs.current[k]!; envKey.current = k; } onReady(); next(i + 1); }, undefined, () => next(i + 1)); };
+    next(0);
     return () => { dead = true; pm.dispose(); };
   }, [scene, gl]);
 
@@ -70,11 +73,30 @@ function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: 
   });
   return (<>
     <ambientLight ref={amb} />
-    <directionalLight ref={sun} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-camera-far={4000} />
+    <directionalLight ref={sun} castShadow shadow-mapSize={[1536, 1536]} shadow-bias={-0.0004} shadow-camera-far={4000} />
     <directionalLight ref={moon} color="#8CA0D0" />
     <Sky dome={dome} />
     <group ref={stars}><Stars radius={3000} depth={200} count={3000} factor={9} fade /></group>
   </>);
+}
+
+/** Merges hotspots that land close together on screen into one dot with a count (updated ~4x/s). */
+function Clusterer() {
+  const { camera, size } = useThree(); const t = useRef(0), v = useRef(new THREE.Vector3()).current;
+  useEffect(() => {
+    (window as unknown as { hearthZoomTo: (x: number, z: number) => void }).hearthZoomTo = (x, z) => {
+      const p = camera.position, tx = x, tz = z; useApp.getState().flyTo({ pos: [p.x + (tx - p.x) * 0.55, Math.max(60, p.y * 0.55), p.z + (tz - p.z) * 0.55], target: [tx, 40, tz], dur: 1.1 });
+    };
+  }, [camera]);
+  useFrame((_, dt) => {
+    t.current += dt; if (t.current < 0.25) return; t.current = 0;
+    const pts = heroes.map((h) => { v.set(h.x, h.h + 16, h.z).project(camera); return { id: h.id, x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height, ok: v.z < 1 }; }).filter((p) => p.ok);
+    const out: Record<string, { lead: boolean; count: number }> = {}, used = new Set<string>();
+    for (const p of pts) { if (used.has(p.id)) continue; const grp = pts.filter((q) => !used.has(q.id) && Math.hypot(q.x - p.x, q.y - p.y) < 44); grp.forEach((q) => used.add(q.id)); grp.forEach((q, i) => { out[q.id] = { lead: i === 0, count: grp.length }; }); }
+    const prev = useApp.getState().clusters, keys = Object.keys(out);
+    if (keys.length !== Object.keys(prev).length || keys.some((k) => !prev[k] || prev[k].lead !== out[k].lead || prev[k].count !== out[k].count)) useApp.getState().setClusters(out);
+  });
+  return null;
 }
 
 function Post({ night }: { night: boolean }) {
@@ -82,7 +104,7 @@ function Post({ night }: { night: boolean }) {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       {q === 'high' ? <N8AO aoRadius={6} intensity={2.2} quality="low" /> : <></>}
-      {night ? <Bloom luminanceThreshold={0.9} intensity={0.5} mipmapBlur /> : <></>}
+      {night ? <Bloom luminanceThreshold={0.9} intensity={0.55} mipmapBlur /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <SMAA />
     </EffectComposer>
@@ -132,13 +154,14 @@ export function Scene() {
     w.hearthZoom = (d) => { void controls.current?.dolly(d, true); };
   }, [flyTo]);
   return (
-    <><Canvas shadows dpr={dpr} camera={{ fov: FOV, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
+    <><Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 2, far: 16000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
       <PerformanceMonitor onDecline={() => { setDpr(1); useApp.getState().setQuality('low'); }} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <AdaptiveDpr pixelated={false} />
       <Lights onNight={setNight} onReady={() => setReady(true)} />
       <City />
       <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
       <CameraRig controls={controls} />
+      <Clusterer />
       <Post night={night} />
     </Canvas>
     <div className={`veil ${ready ? 'gone' : ''}`}><b>HEARTH</b><span>Loading Nairobi…</span></div></>

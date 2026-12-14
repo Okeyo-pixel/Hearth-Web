@@ -36,10 +36,12 @@ export function City() {
       const h = b.h ?? 9 + hash(b.id) * 24, base = PALETTE[Math.floor(hash(b.id + 1) * PALETTE.length)];
       try {
         geos.push(prepMassing(extrude(b.fp, h).toNonIndexed(), hash(b.id + 3), h, base));
-        if (h > 35 && b.fp.length >= 4) { // rooftop plant box
-          const cx = b.fp.reduce((a, p) => a + p[0], 0) / b.fp.length, cz = b.fp.reduce((a, p) => a + p[1], 0) / b.fp.length;
-          const box = new THREE.BoxGeometry(4 + hash(b.id + 4) * 3, 3, 3 + hash(b.id + 5) * 3).toNonIndexed(); box.translate(cx, h + 1.5, cz);
-          geos.push(prepMassing(box, hash(b.id + 3), 0, base));
+        if (h > 10 && b.fp.length >= 4) { // roof clutter: plant room, stair core, water tank (varied per building)
+          const cx = b.fp.reduce((a, p) => a + p[0], 0) / b.fp.length, cz = b.fp.reduce((a, p) => a + p[1], 0) / b.fp.length, r1 = hash(b.id + 4), r2 = hash(b.id + 5), r3 = hash(b.id + 6);
+          const roof = base.clone().multiplyScalar(0.78);
+          if (r1 < 0.7) { const bx = new THREE.BoxGeometry(3.5 + r2 * 5, 2.6 + r3 * 2.4, 3 + r1 * 5).toNonIndexed(); bx.translate(cx + (r2 - 0.5) * 4, h + 1.6, cz + (r3 - 0.5) * 4); geos.push(prepMassing(bx, hash(b.id + 3), 0, roof)); }
+          if (r2 < 0.4) { const t = new THREE.CylinderGeometry(1.5, 1.5, 2.6, 8).toNonIndexed(); t.translate(cx + 5 * (r3 - 0.5), h + 1.3, cz - 4 * (r1 - 0.5)); geos.push(prepMassing(t, hash(b.id + 3), 0, new THREE.Color('#8A8F93'))); }
+          if (h > 45) { const m = new THREE.CylinderGeometry(0.25, 0.4, 7 + r1 * 8, 5).toNonIndexed(); m.translate(cx, h + 3.5 + r1 * 4, cz); geos.push(prepMassing(m, hash(b.id + 3), 0, new THREE.Color('#9A9EA0'))); }
         }
       } catch { /* degenerate footprint, skip */ }
     }
@@ -62,7 +64,7 @@ export function City() {
 }
 
 function HeroTower({ hero: l }: { hero: Hero }) {
-  const { setHovered, hovered, selected, floor } = useApp();
+  const { setHovered, hovered, selected, floor } = useApp(), cl = useApp((s) => s.clusters[l.id]);
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
   const geo = useMemo(() => prepMassing(extrude(l.fp, l.h).toNonIndexed(), hash(l.osmId), l.h, PALETTE[2]), [l]);
   const isSel = selected === l.id, isHover = hovered === l.id;
@@ -87,14 +89,17 @@ function HeroTower({ hero: l }: { hero: Hero }) {
       </mesh>
       {isSel && floor != null && (
         <mesh position={[slabW[2], Math.min(floor, floorsOf(l)) * FLOOR_H - FLOOR_H / 2, slabW[3]]}>
-          <boxGeometry args={[slabW[0] + 1.2, FLOOR_H * 0.3, slabW[1] + 1.2]} />
-          <meshBasicMaterial color="#F05A3C" transparent opacity={0.4} depthWrite={false} />
+          <boxGeometry args={[slabW[0] + 1.2, FLOOR_H * 0.16, slabW[1] + 1.2]} />
+          <meshBasicMaterial color="#F05A3C" transparent opacity={0.22} depthWrite={false} />
         </mesh>
       )}
-      {!isSel && (
+      {!isSel && (!cl || cl.lead) && (
         <Html position={[0, l.h + 16, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
-          <button className={`hs ${isHover ? 'hot' : ''}`} aria-label={l.name} onClick={() => focusBuilding(l.id)} onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
-            <i /><span className="hs-name">{l.name}<small>{has.length ? `${has.length} to let · from ${kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm` : 'Profile only'}</small></span>
+          <button className={`hs ${isHover ? 'hot' : ''} ${cl && cl.count > 1 ? 'multi' : ''}`} aria-label={cl && cl.count > 1 ? `${cl.count} buildings` : l.name}
+            onClick={() => (cl && cl.count > 1 ? (window as unknown as { hearthZoomTo?: (x: number, z: number) => void }).hearthZoomTo?.(l.x, l.z) : focusBuilding(l.id))}
+            onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
+            {cl && cl.count > 1 ? <b>{cl.count}</b> : <i />}
+            <span className="hs-name">{cl && cl.count > 1 ? `${cl.count} buildings · zoom in` : l.name}<small>{!(cl && cl.count > 1) && (has.length ? `${has.length} to let · from ${kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm` : 'Profile only')}</small></span>
           </button>
         </Html>
       )}
@@ -137,11 +142,11 @@ function Traffic() {
 }
 
 function Ground() {
-  const m = useRef<THREE.MeshStandardMaterial>(null!), dayC = useMemo(() => new THREE.Color('#6A6E58'), []), nightC = useMemo(() => new THREE.Color('#15180f'), []);
+  const m = useRef<THREE.MeshStandardMaterial>(null!), dayC = useMemo(() => new THREE.Color('#7B6F57'), []), nightC = useMemo(() => new THREE.Color('#15180f'), []);
   useFrame(() => m.current.color.copy(dayC).lerp(nightC, live.night));
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[100, -0.2, 150]} receiveShadow><planeGeometry args={[14000, 14000]} /><meshStandardMaterial ref={m} color="#6A6E58" roughness={1} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[100, -0.2, 150]} receiveShadow><planeGeometry args={[40000, 40000]} /><meshStandardMaterial ref={m} color="#7B6F57" roughness={1} /></mesh>
       {/* Nairobi National Park edge to the south */}
       <mesh rotation-x={-Math.PI / 2} position={[600, -0.1, 3600]}><planeGeometry args={[5000, 2600]} /><meshStandardMaterial color="#6b8450" roughness={1} /></mesh>
     </>

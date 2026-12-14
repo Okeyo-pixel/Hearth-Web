@@ -58,25 +58,28 @@ export function Trees() {
     const blocked = (x: number, z: number) => (cell.get(key(x, z)) ?? []).some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
     for (const rd of roads) if (BIG.has(rd.cls)) { const w = (WIDTH[rd.cls] ?? 9) / 2 + 6;
       for (let i = 1; i < rd.pts.length; i++) { const [ax, az] = rd.pts[i - 1], [bx, bz] = rd.pts[i], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / (l || 1), nz = (bx - ax) / (l || 1);
-        for (let s = 0; s < l; s += 26) for (const side of [-1, 1]) { const x = ax + ((bx - ax) * s) / l + nx * w * side + (r() - 0.5) * 4, z = az + ((bz - az) * s) / l + nz * w * side + (r() - 0.5) * 4; if (!blocked(x, z) && r() < 0.8) out.push([x, z]); } } }
+        for (let s = 0; s < l; s += 34) for (const side of [-1, 1]) { const x = ax + ((bx - ax) * s) / l + nx * w * side + (r() - 0.5) * 4, z = az + ((bz - az) * s) / l + nz * w * side + (r() - 0.5) * 4; if (!blocked(x, z) && r() < 0.55) out.push([x, z]); } } }
     for (const q of green.parks) { if (q.fp.length < 3) continue; const xs = q.fp.map((p) => p[0]), zs = q.fp.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
       const want = Math.min(160, Math.round(((x1 - x0) * (z1 - z0)) / 700)); for (let n = 0, tries = 0; n < want && tries < want * 6; tries++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (inPoly(x, z, q.fp as [number, number][]) && !blocked(x, z)) { out.push([x, z]); n++; } } }
-    return out.slice(0, 4500);
+    return out.slice(0, 2800);
   }, []);
-  const A = useRef<THREE.InstancedMesh>(null!), B = useRef<THREE.InstancedMesh>(null!), mat = useRef<THREE.MeshStandardMaterial>(null!);
+  const A = useRef<THREE.InstancedMesh>(null!), T = useRef<THREE.InstancedMesh>(null!), mat = useRef<THREE.MeshStandardMaterial>(null!);
   const day = useMemo(() => new THREE.Color('#ffffff'), []), night = useMemo(() => new THREE.Color('#2a3a2c'), []);
   useEffect(() => {
-    const r = rng(8), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let a = 0, b = 0;
-    for (const [x, z] of pts) { const s = 3.6 + r() * 3.2, isCone = r() < 0.3, mesh = isCone ? B.current : A.current, i = isCone ? b++ : a++;
-      m.compose(new THREE.Vector3(x, s * (isCone ? 1.4 : 1.15), z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(s, s * (isCone ? 1.7 : 1.1), s));
-      mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.setHSL(0.27 + (r() - 0.5) * 0.06, 0.38 + r() * 0.15, 0.28 + r() * 0.12)); }
-    A.current.count = a; B.current.count = b; for (const mm of [A.current, B.current]) { mm.instanceMatrix.needsUpdate = true; mm.instanceColor!.needsUpdate = true; }
+    const r = rng(8), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+    pts.forEach(([x, z], i) => {
+      const s = 3.4 + r() * 3.6, sq = 0.85 + r() * 0.5, trunk = s * 0.9;
+      m.compose(new THREE.Vector3(x, trunk + s * 0.75, z), q.setFromAxisAngle(up, r() * 6), new THREE.Vector3(s * sq, s * (0.8 + r() * 0.4), s / sq)); A.current.setMatrixAt(i, m);
+      A.current.setColorAt(i, c.setHSL(0.24 + (r() - 0.5) * 0.07, 0.26 + r() * 0.14, 0.2 + r() * 0.12));
+      m.compose(new THREE.Vector3(x, trunk / 2, z), q.identity(), new THREE.Vector3(1, trunk, 1)); T.current.setMatrixAt(i, m);
+    });
+    for (const mm of [A.current, T.current]) mm.instanceMatrix.needsUpdate = true; A.current.instanceColor!.needsUpdate = true;
   }, [pts]);
   useFrame(() => mat.current.color.copy(day).lerp(night, live.night));
   const max = pts.length;
   return (<>
-    <instancedMesh ref={A} args={[undefined, undefined, max]} castShadow frustumCulled={false}><icosahedronGeometry args={[1, 0]} /><meshStandardMaterial ref={mat} roughness={1} /></instancedMesh>
-    <instancedMesh ref={B} args={[undefined, undefined, max]} castShadow frustumCulled={false}><coneGeometry args={[1, 1, 6]} /><meshStandardMaterial roughness={1} color="#cfd8cc" /></instancedMesh>
+    <instancedMesh ref={A} args={[undefined, undefined, max]} frustumCulled={false}><icosahedronGeometry args={[1, 0]} /><meshStandardMaterial ref={mat} roughness={1} flatShading /></instancedMesh>
+    <instancedMesh ref={T} args={[undefined, undefined, max]} frustumCulled={false}><cylinderGeometry args={[0.35, 0.5, 1, 4]} /><meshStandardMaterial color="#5b4636" roughness={1} /></instancedMesh>
   </>);
 }
 
@@ -90,20 +93,27 @@ export function StreetLights() {
   return <group ref={g} visible={false}><instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}><octahedronGeometry args={[1.2, 0]} /><meshBasicMaterial color="#FFC983" toneMapped={false} transparent opacity={0.75} /></instancedMesh></group>;
 }
 
-/** Low-detail distant city outside the OSM extract so the view fills to the horizon (invented filler, not real buildings). */
+/** Distant low city on a rotated street grid, outside the OSM extract: dense near the real data, thinning to nothing with distance. Invented filler, not real buildings. */
 export function Backdrop() {
   const ref = useRef<THREE.InstancedMesh>(null!);
-  const N = 2600;
+  const N = 3000;
   useEffect(() => {
-    const r = rng(77), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), pal = ['#C9C1B2', '#B5AD9F', '#D8D0C0', '#A7AFB2', '#BDB3A0']; let i = 0;
-    while (i < N) {
-      const a = r() * Math.PI * 2, d = 900 + Math.pow(r(), 0.7) * 6500, x = 100 + Math.cos(a) * d, z = 250 + Math.sin(a) * d;
-      if (x > -2300 && x < 960 && z > -590 && z < 2200) continue; // inside the real OSM extract
-      const w = 18 + r() * 40, dp = 18 + r() * 40, h = (6 + r() * 22) * (d < 2500 ? 1.4 : 1) + (r() < 0.03 ? 40 : 0);
-      m.compose(new THREE.Vector3(x, h / 2, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(r() * 4) * 0.4 + 0.1), new THREE.Vector3(w, h, dp));
-      ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, c.set(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.9 + r() * 0.15)); i++;
+    const r = rng(77), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), pal = ['#CFC7B7', '#BDB5A6', '#DDD5C5', '#ABB1B3', '#C4B8A2', '#E6E0D2'];
+    const ang = 0.21, ca = Math.cos(ang), sa = Math.sin(ang), SP = 62; let i = 0;
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -ang);
+    for (let k = 0; k < 200000 && i < N; k++) {
+      const gx = Math.round((r() * 2 - 1) * 110), gz = Math.round((r() * 2 - 1) * 110);       // grid cell
+      const lx = gx * SP, lz = gz * SP, x = 100 + lx * ca - lz * sa, z = 250 + lx * sa + lz * ca, dd = Math.hypot(x - 100, z - 250);
+      if (dd < 900 || dd > 6800 || (x > -2300 && x < 960 && z > -590 && z < 2200)) continue; // inside the real OSM extract / too far
+      if (r() > Math.exp(-(dd - 900) / 1900)) continue;                                      // thin out with distance
+      if (gx % 4 === 0 || gz % 5 === 0) continue;                                            // leave streets between blocks
+      const h = (5 + r() * r() * 26) * (dd < 2600 ? 1.3 : 0.9), w = 30 + r() * 22, dp = 30 + r() * 22;
+      m.compose(new THREE.Vector3(x, h / 2, z), q, new THREE.Vector3(w, h, dp));
+      ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, c.set(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.88 + r() * 0.14)); i++;
     }
-    ref.current.instanceMatrix.needsUpdate = true; ref.current.instanceColor!.needsUpdate = true;
+    ref.current.count = i; ref.current.instanceMatrix.needsUpdate = true; ref.current.instanceColor!.needsUpdate = true;
   }, []);
-  return <instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false}><boxGeometry /><meshStandardMaterial roughness={0.9} /></instancedMesh>;
+  const mat = useRef<THREE.MeshStandardMaterial>(null!), d0 = useMemo(() => new THREE.Color('#ffffff'), []), n0 = useMemo(() => new THREE.Color('#2b2d38'), []);
+  useFrame(() => mat.current.color.copy(d0).lerp(n0, live.night * 0.9));
+  return <instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false}><boxGeometry /><meshStandardMaterial ref={mat} roughness={0.9} /></instancedMesh>;
 }

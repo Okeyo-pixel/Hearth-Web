@@ -17,7 +17,7 @@ export function DayNightCompare() {
   };
   const move = (e: React.PointerEvent) => { if (e.buttons === 0 && e.pointerType === 'mouse') return; const r = box.current!.getBoundingClientRect(); setPos(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))); };
   return (<>
-    <button className="pill" onClick={run} disabled={busy}>{busy ? 'Capturing…' : '◐ Day / night'}</button>
+    <button className="pill dn" onClick={run} disabled={busy}>{busy ? 'Capturing…' : '◐ Day / night'}</button>
     {shots && createPortal(
       <div className="cmp" onClick={(e) => e.target === e.currentTarget && setShots(null)}>
         <div className="cmp-box" ref={box} onPointerDown={move} onPointerMove={move} style={{ touchAction: 'none' }}>

@@ -81,3 +81,12 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - Still open: hotspot clustering, phone-width test, Google 3D tiles wiring (CESIUM_ION_TOKEN, off by default).
 - **R2b (Maurice's latest screenshots; I could not see them, so I worked from his words + my own checks)**: time control is now a Morning/Day/Golden hour/Evening/Night dropdown + slider, **no autoplay** (play button removed); presets made more distinct (Day: high white sun, blue sky; Golden: low orange sun, lower ambient). One unit everywhere: KES per sqm/month, with a Settings toggle for sqft (ICEA rows no longer say sqft all-in). Selection: orange tint cut to a faint glow, floor shown as a thin band. Wordmark has a frosted backing. Streetlights smaller/softer. Checked in Chrome: Day picker + wordmark only; not yet viewed: evening, night, selected ICEA.
 - **Not done yet**: filler blocks as street-grid low city + hide ground edge, KICC framing check, varied night windows, softer trees with trunks, hotspot clustering, phone-width test, Google 3D tiles mode.
+
+## Round 3 (Maurice: "do them all")
+- **A realism**: window areas now glossy glass (env-map reflections, per-building blue/green/bronze tint), spandrel/slab edges, roof clutter (plant rooms, water tanks, masts), soft PCF shadows, warmer ground, optional N8AO in 'Rich' quality, bloom at night. Still stylised massing: no real facade photos/textures; true photorealism needs the 3D-tiles route.
+- **B filler**: invented low city on a rotated street grid, thinning with distance, dims at night; ground plane 40 km, fog .00016 so no visible edge.
+- **C**: KICC/any selection now picks the compass side with the fewest taller buildings in the way; floor band much subtler; night windows vary per window (warm/cool, brightness).
+- **D trees**: ~2.8k muted flat-shaded crowns on trunks, fewer along roads.
+- **E**: hotspot clustering (count dot, click to zoom in); phone: one row of buttons (Day/night compare hidden on phone), wordmark backed; HDRIs load one at a time, current one first. Phone width NOT yet tested.
+- Live site already contains the time picker (checked: page HTML has it); Maurice's screenshots predate that deploy.
+- **FPS on this PC (1536 px, Iris Xe, DPR auto-dropped to 1): golden 35, day 41, evening 45; ~600k tris incl. shadow pass: below the 50-60 target.**
