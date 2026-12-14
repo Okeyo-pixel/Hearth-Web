@@ -11,6 +11,7 @@ import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
 import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
 import { live } from './tod';
+import { Streets, StreetLights, Trees } from './Streets';
 import { hasLandmark, LandmarkModel } from './landmarks';
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
@@ -48,7 +49,9 @@ export function City() {
     <group>
       <mesh geometry={skyline} material={mat} castShadow receiveShadow />
       {heroes.map((h) => <HeroTower key={h.id} hero={h} />)}
-      <Roads />
+      <Streets />
+      <Trees />
+      <StreetLights />
       <Traffic />
       <Ground />
       <Ridge />
@@ -95,26 +98,6 @@ function HeroTower({ hero: l }: { hero: Hero }) {
       )}
     </group>
   );
-}
-
-const WIDTH: Record<string, number> = { trunk: 26, primary: 20, secondary: 16, tertiary: 12, residential: 9, unclassified: 9 };
-function Roads() {
-  const geo = useMemo(() => {
-    const pos: number[] = [], idx: number[] = [];
-    for (const r of roads) {
-      const w = (WIDTH[r.cls] ?? 9) / 2, y = r.cls === 'trunk' || r.cls === 'primary' ? 0.08 : 0.05;
-      for (let i = 1; i < r.pts.length; i++) {
-        const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
-        const nx = (-dz / l) * w, nz = (dx / l) * w, k = pos.length / 3;
-        pos.push(ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz);
-        idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    return g;
-  }, []);
-  return <mesh geometry={geo} receiveShadow><meshStandardMaterial color="#2c2e33" roughness={0.95} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-1} /></mesh>;
 }
 
 /** Instanced cars following real OSM road polylines. */
