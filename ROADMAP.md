@@ -40,6 +40,12 @@ Acceptance checks (test each in browser, desktop + mobile viewport):
 - [ ] Review generated video against the original photos; trim artifacts (reference tip)
 - [~] Day and Night viewed; Night tuned but still rough; Golden/Evening not viewed
 
+## Phase 4c — Commercial data layer (Gemini plan, with fixes)  [x]
+- [x] 14 buildings kept; unit listings for Britam, UAP Old Mutual, ICEA, Anniversary; profile-only Times Tower and KICC
+- [x] approvedSources allowlist, rateAggregator (+7 passing tests), sync script (partner feeds; portals OFF), types, towers.ts (all sample)
+- [x] Cheapest-in-building badge, lease calculator (+16% VAT toggle), source footer, SafeTowerImage + docs/IMAGE_PATHS.md
+- [x] Optional Gemini (Nano Banana) still enhancer, mock by default
+
 ## Phase 5 — Real AI providers (only once keys are given)  [ ]
 Checks: fal video + mesh return a real clip/GLB for one listing; failure shows a clear error; cost note in README.
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CameraShot, Job } from '@/lib/types';
 import { listings, heroById } from '@/lib/data';
-import { meshProvider, videoProvider, type Photo } from './providers';
+import { enhancer, meshProvider, videoProvider, type Photo } from './providers';
 import { storage } from './storage';
 
 /** In-memory queue (survives dev hot-reload via globalThis). Swap for BullMQ/Redis when deploying. */
@@ -31,9 +31,17 @@ export async function createJob(listingId: string, photos: Photo[]): Promise<Job
 
 async function run(job: Job, photos: Photo[], suite: string, building: string) {
   const set = (stage: Job['stage'], progress: number, message: string) => Object.assign(job, { stage, progress, message });
-  const ctx = { jobId: job.id, photos, plan: job.cameraPlan, prompt: `${job.cameraPlan[0].prompt}. Building: ${building}.`, progress: (p: number, m: string) => set(job.stage, p, m) };
+  const ctx: import('./providers').Ctx = { jobId: job.id, photos, plan: job.cameraPlan, prompt: `${job.cameraPlan[0].prompt}. Building: ${building}.`, progress: (p: number, m: string) => set(job.stage, p, m) };
   try {
     set('ingest', 10, `Ingesting ${photos.length} still${photos.length > 1 ? 's' : ''}`);
+    const en = enhancer();
+    if (en.name !== 'mock') {
+      set('ingest', 15, `Enhancing stills (${en.name})`);
+      const better = await en.enhance(ctx);
+      job.originalPhotos = job.photos;
+      job.photos = await Promise.all(better.map((p, i) => storage.put(`${job.id}/enhanced-${i}${p.mime.includes('png') ? '.png' : '.jpg'}`, p.data)));
+      ctx.photos = better;
+    }
     set('reconstruct', 25, 'Reconstructing 3D proxy'); const mesh = await meshProvider().reconstruct(ctx); job.meshUrl = mesh.meshUrl;
     set('camera-path', 50, 'Planning camera path');
     set('render', 60, 'Rendering walkthrough'); const v = await videoProvider().generate(ctx); job.videoUrl = v.videoUrl;

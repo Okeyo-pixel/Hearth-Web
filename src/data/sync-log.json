@@ -1,0 +1,69 @@
+[
+  {
+    "route": "partner-feed",
+    "file": "example.json",
+    "rows": 0
+  },
+  {
+    "route": "portal",
+    "domain": "knightfrank.co.ke",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  },
+  {
+    "route": "portal",
+    "domain": "regent-mgt.com",
+    "enabled": false,
+    "error": "TypeError: fetch failed",
+    "action": "skipped: unreachable"
+  },
+  {
+    "route": "portal",
+    "domain": "tysons.co.ke",
+    "enabled": false,
+    "error": "TypeError: fetch failed",
+    "action": "skipped: unreachable"
+  },
+  {
+    "route": "portal",
+    "domain": "lloydmasika.co.ke",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  },
+  {
+    "route": "portal",
+    "domain": "pamgolding.co.ke",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  },
+  {
+    "route": "portal",
+    "domain": "buyrentkenya.com",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  },
+  {
+    "route": "portal",
+    "domain": "property24.co.ke",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  },
+  {
+    "route": "portal",
+    "domain": "kenyapropertycentre.com",
+    "enabled": false,
+    "robotsStatus": 200,
+    "robotsAllowsRootSearch": true,
+    "action": "skipped: not enabled (terms of use need human review)"
+  }
+]

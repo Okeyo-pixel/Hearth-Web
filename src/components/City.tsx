@@ -97,7 +97,7 @@ function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Textu
       {!isSel && (
         <Html position={[0, l.h + 16, 0]} center distanceFactor={500} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
           <div className={`pin ${isHover ? 'hot' : ''}`} onClick={() => focusBuilding(l.id)} onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
-            <b>{l.name}</b><span>{has.length} to let · from {kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm <i>sample</i></span>
+            <b>{l.name}</b><span>{has.length ? <>{has.length} to let · from {kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm <i>sample</i></> : 'Profile only'}</span>
           </div>
         </Html>
       )}

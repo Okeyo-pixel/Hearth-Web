@@ -43,7 +43,14 @@ Self-review: parallax on flat sample illustrations warps heavily (real photos un
 Reference page: it is a how-to article about ChatGPT/Higgsfield, not the live app, so visuals were not copied.
 Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not give API access to an app. A free Google AI Studio API key may work for image edit/generation within rate limits (unverified here); could be added as an optional provider for cleaning or restyling stills. Not built.
 
+## Update 4 (GitHub + commercial layer)
+- Pushed `main` to https://github.com/Okeyo-pixel/Hearth-Web (PUBLIC repo). gh CLI v2.107.0 portable in ~/hearth-tools/gh (checksum verified); signed in as Okeyo-pixel via device code. The winget install was stopped.
+- Tests: tsc pass; `npm test` 7/7; `npm run sync` ran (0 offers; 8 robots checks logged; no portal scraped); browser: Britam 3 units, lowest-rate badge, calculator maths verified by hand (KES 1,604,900 net / 1,861,684 with VAT), KICC profile-only with no unit CTA.
+- Fixes to the Gemini plan: no real portal named as a source or savings claimed unless collected; scraping off pending terms review; all figures labelled sample.
+- Self-review: 7/10. Weak: units for the 4 towers now come from towers.ts while 8 other buildings still use listings.json (two shapes, merged by an adapter); no real partner feed yet; Gemini provider untested (no key); `next build` not re-run after this change; tower hero images are placeholders.
+
 ## Waiting on Maurice
+0. Gemini key: put it in `.env.local` as GEMINI_API_KEY and set HEARTH_ENHANCE_PROVIDER=gemini (never in chat).
 1. GitHub: your exact repo URL (e.g. https://github.com/<user>/Hearth-Web) and a way to authenticate (install `gh` and run `gh auth login`, or have credentials set), then I push.
 2. Re-send the OK3YO specs as text here (the attachment did not arrive).
 1. Go-ahead and URL for the Hearth-Web GitHub repo (push is not done).

@@ -9,6 +9,29 @@ export interface VideoProvider { name: string; generate(c: Ctx): Promise<{ video
 /** Image(s) -> 3D mesh / splat. */
 export interface MeshProvider { name: string; reconstruct(c: Ctx): Promise<{ meshUrl?: string }> }
 
+/** Optional pre-step: clean/brighten uploaded stills. Never alters layout (prompted), but ALWAYS compare against originals. */
+export interface StillEnhancer { name: string; enhance(c: Ctx): Promise<Photo[]> }
+const mockEnhance: StillEnhancer = { name: 'mock', async enhance(c) { c.progress(20, 'Mock enhancer: stills unchanged'); return c.photos; } };
+// Gemini image model ("Nano Banana"). Needs GEMINI_API_KEY in .env.local (never commit it). Sends the photos to Google's API when enabled.
+const geminiEnhance: StillEnhancer = {
+  name: 'gemini',
+  async enhance(c) {
+    const key = process.env.GEMINI_API_KEY; if (!key) throw new Error('GEMINI_API_KEY not set (add it to .env.local)');
+    const model = process.env.GEMINI_IMAGE_MODEL ?? 'gemini-2.5-flash-image', out: Photo[] = [];
+    for (const [i, p] of c.photos.entries()) {
+      c.progress(15 + i, `Gemini: enhancing still ${i + 1}/${c.photos.length}`);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: 'Clean up and gently brighten this office interior photo. Do NOT add, remove, move or change any object, door, window, furniture or the room layout. Keep the same framing.' }, { inlineData: { mimeType: p.mime, data: p.data.toString('base64') } }] }] }) });
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 160)}`);
+      const part = (await r.json()).candidates?.[0]?.content?.parts?.find((x: { inlineData?: unknown }) => x.inlineData) as { inlineData: { mimeType: string; data: string } } | undefined;
+      if (!part) throw new Error('Gemini returned no image');
+      out.push({ name: p.name, mime: part.inlineData.mimeType, data: Buffer.from(part.inlineData.data, 'base64') });
+    }
+    return out;
+  },
+};
+export const enhancer = (): StillEnhancer => (process.env.HEARTH_ENHANCE_PROVIDER === 'gemini' ? geminiEnhance : mockEnhance);
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- MOCK (default: free, offline, no keys) ----------

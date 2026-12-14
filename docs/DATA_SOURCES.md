@@ -18,3 +18,22 @@ Conversions: 1 sqm = 10.764 sqft. Rents in `listings.json` are **sample figures 
 ## Open items to verify
 - Knight Frank figures should be checked against the original PDFs; one secondary source quoted a different core-CBD figure (US$16.5/sqm).
 - Building names match OSM tags; OSM positions/heights are as mapped and unverified on site.
+
+## Listing sources: robots.txt and terms check (2026-12-14, `npm run sync`)
+The 8 approved sources in `src/config/approvedSources.ts` are only *candidates*. **None is scraped.** `HEARTH_SCRAPE_ENABLED` is empty; a domain may be enabled only after a human reads its terms of use. Partner feeds (`partner-feeds/*.json`) are the main route.
+
+| Domain | robots.txt | Decision |
+|---|---|---|
+| knightfrank.co.ke | reachable; `*` group has no root disallow | not enabled; terms unreviewed |
+| regent-mgt.com | unreachable from this PC | not enabled |
+| tysons.co.ke | unreachable from this PC | not enabled |
+| lloydmasika.co.ke | reachable | not enabled; terms unreviewed |
+| pamgolding.co.ke | disallows `/property…` paths | not enabled |
+| buyrentkenya.com | reachable | not enabled; terms unreviewed |
+| property24.co.ke | disallows `/Listing/` (listing pages) | not enabled; effectively disallowed |
+| kenyapropertycentre.com | reachable; blocks several bots | not enabled; terms unreviewed |
+
+robots.txt is not the site's terms of use; a permissive robots.txt does not authorise scraping. Rules: 1 request / 2 s, clear User-Agent, no photo downloading or hotlinking, log every skip (`src/data/sync-log.json`).
+
+## Tower unit data (`src/data/towers.ts`)
+All sizes, rents, service charges, parking and fit-out are **sample**. The UI shows "Sample data: no live source yet". No badge names a portal/agency or claims savings unless an offer was actually collected (`provenance` is `partner-feed`/`collected`). The "lowest all-in rate" badge compares sample units inside one building only.

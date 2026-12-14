@@ -96,7 +96,7 @@ export function UnitView() {
                 {video ? <video src={video} controls autoPlay loop playsInline /> : !rendering && <div className="ph">{job ? 'Working…' : 'Your walkthrough appears here'}</div>}
               </div>
             )}
-            {tab === 'compare' && <div className="stills">{gallery.map((u, i) => <img key={i} src={u} alt={`Original still ${i + 1}`} />)}</div>}
+            {tab === 'compare' && <div className="stills">{(job?.originalPhotos ?? gallery).map((u, i) => <img key={i} src={u} alt={`Original still ${i + 1}`} />)}</div>}
             {tab === '3d' && <div className="vid">{job?.meshUrl ? (
               <Canvas camera={{ position: [9, 6, 11], fov: 45 }}><ambientLight intensity={1.2} /><directionalLight position={[5, 8, 5]} intensity={2} />
                 <Bounds fit clip observe margin={1.3}><Room url={job.meshUrl} /></Bounds><OrbitControls makeDefault /></Canvas>
