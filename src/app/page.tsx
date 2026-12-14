@@ -53,9 +53,9 @@ export default function Page() {
         <span className="clk"><b>{clock(hour)}</b><small>{phaseLabel(hour)}</small></span>
         <input type="range" min={HOUR_MIN} max={HOUR_MAX} step={0.05} value={hour} onChange={(e) => { setPlay(false); setHour(+e.target.value); }} aria-label="Time of day" />
       </div>
-      <div className="glass zoomcap"><button aria-label="Zoom in" onClick={() => win().hearthZoom?.(120)}>+</button><button aria-label="Zoom out" onClick={() => win().hearthZoom?.(-120)}>−</button></div>
+      {!selected && <div className="glass zoomcap"><button aria-label="Zoom in" onClick={() => win().hearthZoom?.(120)}>+</button><button aria-label="Zoom out" onClick={() => win().hearthZoom?.(-120)}>−</button></div>}
       <div className="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
-      <footer className="foot">Sample data (indicative, not real listings) · Map data {attribution}</footer>
+      <footer className="foot">Sample data (indicative, not real listings) · Map data {attribution} · <a href="/credits">Photo credits</a></footer>
     </main>
   );
 }
