@@ -21,7 +21,7 @@ export default function Page() {
         <div className="tods">
           {(Object.keys(TOD) as TimeOfDay[]).map((k) => <button key={k} className={tod === k ? 'on' : ''} onClick={() => setTod(k)}>{TOD[k].label}</button>)}
           <DayNightCompare />
-          <button onClick={() => (window as unknown as { hearthHome?: () => void }).hearthHome?.()}>⌂ Overview</button>
+          <button onClick={() => (window as unknown as { hearthHome?: () => void }).hearthHome?.()}>⌂ Skyline</button>
         </div>
       </header>
       <nav className={`list ${selected ? 'has-sel' : ''}`}><h3>Offices to let <span className="sample">SAMPLE</span></h3>

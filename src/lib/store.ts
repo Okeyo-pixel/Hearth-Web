@@ -18,8 +18,8 @@ type S = {
   panel: 'none' | 'walkthrough'; setPanel: (p: S['panel']) => void;
 };
 export const useApp = create<S>((set) => ({
-  tod: 'day', setTod: (tod) => set({ tod, hour: PRESET_HOUR[tod] }),
-  hour: 12, setHour: (hour) => set({ hour, tod: nearestTod(hour) }),
+  tod: 'golden', setTod: (tod) => set({ tod, hour: PRESET_HOUR[tod] }),
+  hour: 17.5, setHour: (hour) => set({ hour, tod: nearestTod(hour) }),
   quality: 'low', setQuality: (quality) => set({ quality }),
   selected: null, floor: null,
   select: (selected, floor = null) => set({ selected, floor }),

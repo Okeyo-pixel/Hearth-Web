@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Stars } from '@react-three/drei';
+import { CameraControls, Stars } from '@react-three/drei';
+import type CameraControlsImpl from 'camera-controls';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
@@ -9,9 +10,10 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { City } from './City';
 import { live, paramsAt } from './tod';
 import { useApp } from '@/lib/store';
-import type { OrbitControls as OC } from 'three-stdlib';
 
-const HOME = { pos: [900, 520, -380] as [number, number, number], target: [40, 20, 330] as [number, number, number] };
+/** Landing shot: low, near eye level from Upper Hill (Rahimtulla area) looking north-east at the CBD skyline. */
+const HOME = { pos: [-520, 58, 1290] as [number, number, number], target: [130, 62, 260] as [number, number, number] };
+export const FOV = 38;
 const ENV_INTENSITY = { day: 0.6, dusk: 0.5, night: 0.35 };
 
 /** Gradient sky dome (horizon -> zenith) with a soft sun glow. Colours come from the time-of-day keyframes. */
@@ -33,7 +35,7 @@ function Lights({ onNight }: { onNight: (b: boolean) => void }) {
   const { scene, gl } = useThree();
   const cur = useRef(useApp.getState().hour), envs = useRef<Partial<Record<'day' | 'dusk' | 'night', THREE.Texture>>>({});
   const envKey = useRef<'day' | 'dusk' | 'night'>('day'), envFade = useRef(1), wasNight = useRef(false);
-  const v = useRef({ dir: new THREE.Vector3(), tmp: new THREE.Vector3() }).current;
+  const v = useRef({ dir: new THREE.Vector3(), tmp: new THREE.Vector3(), tgt: new THREE.Vector3() }).current;
 
   useEffect(() => {
     scene.fog = new THREE.FogExp2('#c6d8e8', 0.00035); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
@@ -45,7 +47,7 @@ function Lights({ onNight }: { onNight: (b: boolean) => void }) {
   useFrame((state, dt) => {
     const target = useApp.getState().hour; cur.current += (target - cur.current) * (1 - Math.exp(-2.5 * dt));
     const p = paramsAt(cur.current); live.night = p.night; live.hour = cur.current;
-    const exp = p.exp, tgt = ((state.controls as OC | null)?.target) ?? v.tmp.set(100, 0, 250);
+    const exp = p.exp, cc = state.controls as unknown as CameraControlsImpl | null, tgt = cc ? cc.getTarget(v.tgt) : v.tgt.set(100, 0, 250);
     // sun (shadow caster), shadow camera fitted around the camera target only
     const a = THREE.MathUtils.degToRad(p.az), e = THREE.MathUtils.degToRad(p.el);
     v.dir.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
@@ -54,7 +56,7 @@ function Lights({ onNight }: { onNight: (b: boolean) => void }) {
     const dist = state.camera.position.distanceTo(tgt), s = Math.min(900, Math.max(160, dist * 0.9)), sc = sun.current.shadow.camera;
     if (Math.abs(sc.right - s) > 8) { sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.updateProjectionMatrix(); }
     sun.current.castShadow = p.el > 3;
-    moon.current.position.copy(tgt).set(tgt.x - 600, 1200, tgt.z + 500); moon.current.target.position.copy(tgt); moon.current.target.updateMatrixWorld(); moon.current.intensity = p.moonI * exp * 2.2;
+    moon.current.position.set(tgt.x - 600, 1200, tgt.z + 500); moon.current.target.position.copy(tgt); moon.current.target.updateMatrixWorld(); moon.current.intensity = p.moonI * exp * 2.2;
     amb.current.color.copy(p.ambC); amb.current.intensity = p.amb * exp;
     // sky + fog
     if (dome.current) { const u = dome.current.uniforms; u.hor.value.copy(p.hor); u.zen.value.copy(p.zen); u.sunDir.value.copy(v.dir); u.glow.value.copy(p.sun).multiplyScalar(Math.max(0, p.sunI / 3)); }
@@ -87,36 +89,48 @@ function Post({ night }: { night: boolean }) {
   );
 }
 
-/** Smooth fly-to driven by the store, plus a gentle idle orbit on the home view. */
-function CameraRig({ controls }: { controls: React.RefObject<OC | null> }) {
-  const { camera } = useThree();
+/** Eased fly-to (1.2 s default) driven by the store; very slow idle drift on the landing shot until the first interaction. */
+function CameraRig({ controls }: { controls: React.RefObject<CameraControlsImpl | null> }) {
+  const { camera, gl } = useThree();
   const req = useApp((s) => s.cam);
   const anim = useRef<{ t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3 } | null>(null);
-  useEffect(() => { camera.position.set(...HOME.pos); controls.current?.target.set(...HOME.target); }, [camera, controls]);
+  const idle = useRef({ active: true, t: 0 });
   useEffect(() => {
-    if (!req || !controls.current) return;
-    anim.current = { t: 0, dur: req.dur ?? 2, p0: camera.position.clone(), p1: new THREE.Vector3(...req.pos), t0: controls.current.target.clone(), t1: new THREE.Vector3(...req.target) };
+    const c = controls.current; if (!c) return;
+    c.setLookAt(...HOME.pos, ...HOME.target, false);
+    const stop = () => { idle.current.active = false; };
+    const el = gl.domElement; for (const e of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el.addEventListener(e, stop, { passive: true });
+    return () => { for (const e of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el.removeEventListener(e, stop); };
+  }, [controls, gl]);
+  useEffect(() => {
+    const c = controls.current; if (!req || !c) return;
+    idle.current.active = false;
+    anim.current = { t: 0, dur: req.dur ?? 1.2, p0: camera.position.clone(), p1: new THREE.Vector3(...req.pos), t0: c.getTarget(new THREE.Vector3()), t1: new THREE.Vector3(...req.target) };
   }, [req, camera, controls]);
   useFrame((_, dt) => {
-    const a = anim.current, c = controls.current; if (!a || !c) return;
-    a.t = Math.min(1, a.t + dt / a.dur);
-    const e = a.t < 0.5 ? 4 * a.t ** 3 : 1 - (-2 * a.t + 2) ** 3 / 2;
-    camera.position.lerpVectors(a.p0, a.p1, e); c.target.lerpVectors(a.t0, a.t1, e); c.update();
-    if (a.t >= 1) anim.current = null;
+    const c = controls.current; if (!c) return;
+    const a = anim.current;
+    if (a) {
+      a.t = Math.min(1, a.t + dt / a.dur);
+      const e = a.t < 0.5 ? 4 * a.t ** 3 : 1 - (-2 * a.t + 2) ** 3 / 2; // ease-in-out
+      const p = a.p0.clone().lerp(a.p1, e), t = a.t0.clone().lerp(a.t1, e);
+      c.setLookAt(p.x, Math.max(3, p.y), p.z, t.x, t.y, t.z, false); if (a.t >= 1) anim.current = null;
+    } else if (idle.current.active && (idle.current.t += dt) < 60) c.rotate(dt * 0.006, 0, false);
+    if (camera.position.y < 2) c.setPosition(camera.position.x, 2, camera.position.z, false); // never below ground
   });
   return null;
 }
 
 export function Scene() {
-  const controls = useRef<OC | null>(null);
+  const controls = useRef<CameraControlsImpl | null>(null);
   const flyTo = useApp((s) => s.flyTo);
   const [night, setNight] = useState(false);
-  useEffect(() => { (window as unknown as { hearthHome: () => void }).hearthHome = () => flyTo({ ...HOME, dur: 2 }); }, [flyTo]);
+  useEffect(() => { (window as unknown as { hearthHome: () => void }).hearthHome = () => flyTo({ ...HOME, dur: 1.8 }); }, [flyTo]);
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 42, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
+    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: FOV, near: 2, far: 14000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
       <Lights onNight={setNight} />
       <City />
-      <OrbitControls ref={controls as never} makeDefault maxPolarAngle={Math.PI / 2.05} minDistance={40} maxDistance={2600} enableDamping dampingFactor={0.06} />
+      <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
       <CameraRig controls={controls} />
       <Post night={night} />
     </Canvas>

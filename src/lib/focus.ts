@@ -6,5 +6,5 @@ export function focusBuilding(id: string) {
   const l = heroById(id), has = listingsFor(id), { select, flyTo } = useApp.getState();
   select(id, has[0]?.floor ?? null);
   const d = Math.max(170, l.h * 1.7);
-  flyTo({ pos: [l.x + d * 0.6, l.h * 0.7 + 30, l.z + d * 0.9], target: [l.x, l.h * 0.55, l.z], dur: 2.2 });
+  flyTo({ pos: [l.x + d * 0.6, l.h * 0.7 + 30, l.z + d * 0.9], target: [l.x, l.h * 0.55, l.z], dur: 1.2 });
 }
