@@ -14,7 +14,7 @@ const MOVE_TEXT: Record<CameraShot['move'], string> = { 'push-in': 'slow dolly p
 
 /** Total runtime 15–45 s, split across stills. */
 export function planShots(n: number, suite: string): CameraShot[] {
-  const per = Math.min(9, Math.max(15 / n, Math.min(45 / n, 6)));
+  const per = Math.min(45, Math.max(15, n * 6)) / n;
   return Array.from({ length: n }, (_, i) => ({ photo: i, move: MOVES[i % MOVES.length], seconds: +per.toFixed(1),
     prompt: `Photorealistic cinematic real-estate walkthrough of a premium Nairobi CBD office (${suite}), ${MOVE_TEXT[MOVES[i % MOVES.length]]}, natural daylight, steady camera, no people` }));
 }

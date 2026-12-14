@@ -86,7 +86,7 @@ function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Textu
       <mesh geometry={geo} castShadow receiveShadow onClick={onClick}
         onPointerOver={(e) => { e.stopPropagation(); setHovered(l.id); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { setHovered(null); document.body.style.cursor = ''; }}>
-        <meshStandardMaterial ref={mat} map={map} emissiveMap={emissiveMap} emissive="#fff" emissiveIntensity={0} roughness={0.25} metalness={0.5} side={THREE.DoubleSide} />
+        <meshStandardMaterial ref={mat} map={map} emissiveMap={emissiveMap} emissive="#fff" emissiveIntensity={0} roughness={0.4} metalness={0.05} side={THREE.DoubleSide} />
       </mesh>
       {isSel && floor != null && (
         <mesh position={[slabW[2], Math.min(floor, floorsOf(l)) * FLOOR_H - FLOOR_H / 2, slabW[3]]}>

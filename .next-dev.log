@@ -1,0 +1,49 @@
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.100.5:3000
+
+ ✓ Starting...
+ ✓ Ready in 7.1s
+ ○ Compiling / ...
+ ✓ Compiled / in 36.1s (1712 modules)
+ GET / 200 in 38959ms
+ ○ Compiling /api/placeholder/[id] ...
+ ✓ Compiled /api/placeholder/[id] in 5.3s (1709 modules)
+ GET /api/placeholder/L01?n=1 200 in 9292ms
+ GET / 200 in 1891ms
+ ✓ Compiled in 1758ms (1699 modules)
+ ○ Compiling /api/placeholder/[id] ...
+ ✓ Compiled /api/placeholder/[id] in 634ms (914 modules)
+ GET /api/placeholder/L04?n=1 200 in 1374ms
+ GET /api/placeholder/L04?n=2 200 in 1371ms
+ GET /api/placeholder/L04?n=0 200 in 1390ms
+ ✓ Compiled in 583ms (914 modules)
+ ✓ Compiled in 414ms (914 modules)
+ GET / 200 in 1401ms
+ GET / 200 in 101ms
+ GET / 200 in 6841ms
+ GET /api/placeholder/L04?n=0 200 in 156ms
+ GET /api/placeholder/L04?n=0 200 in 64ms
+ ✓ Compiled in 3.9s (1709 modules)
+ GET /api/placeholder/L04?n=0&v=2 200 in 3138ms
+ GET / 200 in 822ms
+ ○ Compiling /api/jobs ...
+ ✓ Compiled /api/jobs in 1869ms (1729 modules)
+ POST /api/jobs 200 in 2565ms
+ ○ Compiling /api/jobs/[id] ...
+ ✓ Compiled /api/jobs/[id] in 1082ms (1731 modules)
+ GET /api/jobs/f35451ac 200 in 4154ms
+ ✓ Compiled in 664ms (936 modules)
+ GET / 200 in 382ms
+ GET / 200 in 1468ms
+ GET /api/placeholder/L04?n=0&v=2 200 in 181ms
+ GET /api/placeholder/L04?n=1&v=2 200 in 264ms
+ GET /api/placeholder/L04?n=2&v=2 200 in 264ms
+ POST /api/jobs 200 in 138ms
+ GET /api/jobs/8d95eb05 200 in 131ms
+ GET /api/jobs/8d95eb05 200 in 72ms
+ ○ Compiling /api/files/[...path] ...
+ ✓ Compiled /api/files/[...path] in 1350ms (1733 modules)
+ GET /api/files/8d95eb05/photo-2.png 200 in 4748ms
+ GET /api/files/8d95eb05/photo-1.png 200 in 4758ms
+ GET /api/files/8d95eb05/photo-0.png 200 in 4776ms
