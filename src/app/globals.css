@@ -94,3 +94,6 @@ button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { backgroun
 }
 
 .veil { position:fixed; inset:0; z-index:80; display:grid; place-content:center; text-align:center; background:#E9E4DA; color:#111418; transition:opacity .7s; } .veil.gone { opacity:0; pointer-events:none; } .veil b { font:700 40px var(--f-display); letter-spacing:.35em; } .veil span { color:#5B6270; font-size:13px; }
+
+.fb { position:absolute; inset:0; overflow:auto; background:#8FA3C7; } .fb svg { position:fixed; inset:0; width:100%; height:100%; } .fb-box { position:relative; margin:8vh auto; width:min(480px,92vw); padding:22px; z-index:2; }
+.fb-box h1 { margin:0 0 6px; font:700 34px var(--f-display); letter-spacing:.3em; } .fb-box ul { list-style:none; margin:12px 0; padding:0; } .fb-box li { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--g-line); } .fb-box li em { font-style:normal; color:var(--g-mute); font-size:13px; } .fb-box li small { color:var(--g-mute); }

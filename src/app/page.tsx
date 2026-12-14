@@ -9,6 +9,7 @@ import { UnitView } from '@/components/UnitView';
 import { attribution, disclaimer, heroById, heroes, listingsFor, nodeOf } from '@/lib/data';
 import { focusBuilding } from '@/lib/focus';
 import { kes } from '@/lib/format';
+import { Fallback, hasWebGL, SceneBoundary } from '@/components/Fallback';
 
 const Scene = dynamic(() => import('@/components/Scene').then((m) => m.Scene), { ssr: false });
 type W = { hearthHome?: () => void; hearthZoom?: (d: number) => void };
@@ -16,6 +17,8 @@ const win = () => window as unknown as W;
 
 export default function Page() {
   const { hour, setHour, panel, selected, select, quality, setQuality } = useApp();
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => setGl(hasWebGL()), []);
   const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false), [play, setPlay] = useState(false);
   useEffect(() => {
     if (!play) return;
@@ -24,9 +27,10 @@ export default function Page() {
   }, [play]);
   const fs = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); };
   const sel = selected ? heroById(selected) : null;
+  if (gl === false) return <main><Fallback reason="WebGL is not available in this browser" /></main>;
   return (
     <main>
-      <Scene />
+      {gl && <SceneBoundary><Scene /></SceneBoundary>}
       <div className="wordmark"><b>HEARTH</b><span>Nairobi CBD · offices</span></div>
       <div className="pills">
         <button className="pill" onClick={() => { select(null); win().hearthHome?.(); }}>Skyline</button>
