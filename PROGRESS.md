@@ -103,3 +103,8 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - Token saved to .env.local (git-ignored) as CESIUM_ION_TOKEN; tiles load (Cesium ion asset 2275207 -> tile.googleapis.com, HTTP 200).
 - Bug fixed: tiles were anchored at ellipsoid height 0 but Nairobi is ~1,650 m up, so the real city floated above the camera (blank orange view). Anchor height now 1650 (`ORIGIN_HEIGHT` in Tiles3D.tsx); may need small tuning.
 - Result: real photogrammetry 3D of Nairobi CBD shows; 59 fps (3 s probe, Iris Xe, ~1074 px viewport, Skyline view). Overlay hotspots still use OSM heights, so a few may not sit exactly on rooftops. Live site NOT yet updated: needs CESIUM_ION_TOKEN in Vercel (Vercel CLI not installed/signed in here).
+
+## Zoom fix in Photoreal 3D mode
+- Cause found by measurement (headless Chrome, SwiftShader): wheel/pinch did reach the controls, but with tiles On, zoom-to-cursor aimed at sky/horizon dragged the orbit pivot into mid-air (y ~ 270) and zoom then stalled at minDistance. Fly-to also kept overriding user input.
+- Fix (Scene.tsx; the app uses drei CameraControls, not OrbitControls): in tiles mode the pivot is clamped to y 0..150 (scene origin is already at Nairobi ground via ORIGIN_HEIGHT 1650, so local ground is y ~ 0, NOT 1650); maxDistance 8000 with tiles (2600 without), minDistance 40; any wheel/pointer/touch/key cancels a running fly-to; canvas wrapper has touch-action:none. HUD wrappers were already pointer-events-safe (nothing covers the canvas).
+- Tested headless (desktop 1280x800, phone 390x780 with CDP pinch), tiles on/off, building selected/not: wheel in/out and pinch change distance; scroll mid-fly stays put. Not tested: real GPU, real touchscreen/trackpad, live site after deploy.

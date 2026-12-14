@@ -113,18 +113,21 @@ function Post({ night }: { night: boolean }) {
 }
 
 /** Eased fly-to (1.2 s default) driven by the store; very slow idle drift on the landing shot until the first interaction. */
-function CameraRig({ controls }: { controls: React.RefObject<CameraControlsImpl | null> }) {
-  const { camera, gl } = useThree();
+/** Tiles mode: scene origin is already at Nairobi ground (ORIGIN_HEIGHT in Tiles3D), so local ground is y ~ 0 and the orbit pivot is kept in this band. */
+const TILES_PIVOT_MAX_Y = 150;
+function CameraRig({ controls, tiles }: { controls: React.RefObject<CameraControlsImpl | null>; tiles: boolean }) {
+  const { camera, gl } = useThree(); const tv = useRef(new THREE.Vector3()).current;
   const req = useApp((s) => s.cam);
-  const anim = useRef<{ t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3 } | null>(null);
   const idle = useRef({ active: true, t: 0 });
+  const anim = useRef<{ t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3 } | null>(null);
   useEffect(() => {
     const c = controls.current; if (!c) return;
     c.setLookAt(...HOME.pos, ...HOME.target, false);
-    const stop = () => { idle.current.active = false; };
+    (window as unknown as { __hearthCam: unknown }).__hearthCam = { camera, controls: c };
+    const stop = () => { idle.current.active = false; anim.current = null; }; // any user input hands control back to the controls
     const el = gl.domElement; for (const e of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el.addEventListener(e, stop, { passive: true });
     return () => { for (const e of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el.removeEventListener(e, stop); };
-  }, [controls, gl]);
+  }, [controls, gl, camera]);
   useEffect(() => {
     const c = controls.current; if (!req || !c) return;
     idle.current.active = false;
@@ -140,6 +143,9 @@ function CameraRig({ controls }: { controls: React.RefObject<CameraControlsImpl 
       c.setLookAt(p.x, Math.max(3, p.y), p.z, t.x, t.y, t.z, false); if (a.t >= 1) anim.current = null;
     } else if (idle.current.active && (idle.current.t += dt) < 60) c.rotate(dt * 0.006, 0, false);
     if (camera.position.y < 2) c.setPosition(camera.position.x, 2, camera.position.z, false); // never below ground
+    if (tiles && !anim.current) { // zoom-to-cursor aimed at sky/horizon drags the pivot into mid-air and zoom then stalls at minDistance: keep it near the ground
+      const t = c.getTarget(tv); if (t.y > TILES_PIVOT_MAX_Y || t.y < 0) c.setTarget(t.x, THREE.MathUtils.clamp(t.y, 0, TILES_PIVOT_MAX_Y), t.z, false);
+    }
   });
   return null;
 }
@@ -155,17 +161,17 @@ export function Scene() {
     w.hearthZoom = (d) => { void controls.current?.dolly(d, true); };
   }, [flyTo]);
   return (
-    <><Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 2, far: 16000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
+    <><div className="cv"><Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 2, far: 16000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
       <PerformanceMonitor onDecline={() => { setDpr(1); useApp.getState().setQuality('low'); }} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <AdaptiveDpr pixelated={false} />
       <Lights onNight={setNight} onReady={() => setReady(true)} />
       <City />
       {tiles.on && tiles.token && <Tiles3D token={tiles.token} assetId={tiles.assetId ?? '2275207'} />}
-      <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
-      <CameraRig controls={controls} />
+      <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={tiles.on ? 8000 : 2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
+      <CameraRig controls={controls} tiles={tiles.on} />
       <Clusterer />
       <Post night={night} />
-    </Canvas>
+    </Canvas></div>
     <div className={`veil ${ready ? 'gone' : ''}`}><b>HEARTH</b><span>Loading Nairobi…</span></div></>
   );
 }
