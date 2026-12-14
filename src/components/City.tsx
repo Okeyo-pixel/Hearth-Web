@@ -11,7 +11,7 @@ import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
 import { makeMassingMaterial, PALETTE, prepMassing } from './massing';
 import { live } from './tod';
-import { Streets, StreetLights, Trees } from './Streets';
+import { Backdrop, Streets, StreetLights, Trees } from './Streets';
 const LandmarkModel = lazy(() => import('./landmarks').then((m) => ({ default: m.LandmarkModel })));
 const hasLandmark = (id: string) => ['kicc', 'times-tower', 'britam-tower', 'uap-tower'].includes(id);
 
@@ -51,6 +51,7 @@ export function City() {
       <mesh geometry={skyline} material={mat} castShadow receiveShadow />
       {heroes.map((h) => <HeroTower key={h.id} hero={h} />)}
       <Streets />
+      <Backdrop />
       <Trees />
       <StreetLights />
       <Traffic />
@@ -136,9 +137,11 @@ function Traffic() {
 }
 
 function Ground() {
+  const m = useRef<THREE.MeshStandardMaterial>(null!), dayC = useMemo(() => new THREE.Color('#6A6E58'), []), nightC = useMemo(() => new THREE.Color('#15180f'), []);
+  useFrame(() => m.current.color.copy(dayC).lerp(nightC, live.night));
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[100, -0.2, 150]} receiveShadow><planeGeometry args={[14000, 14000]} /><meshStandardMaterial color="#8a8f78" roughness={1} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[100, -0.2, 150]} receiveShadow><planeGeometry args={[14000, 14000]} /><meshStandardMaterial ref={m} color="#6A6E58" roughness={1} /></mesh>
       {/* Nairobi National Park edge to the south */}
       <mesh rotation-x={-Math.PI / 2} position={[600, -0.1, 3600]}><planeGeometry args={[5000, 2600]} /><meshStandardMaterial color="#6b8450" roughness={1} /></mesh>
     </>

@@ -12,7 +12,7 @@ import { live, paramsAt } from './tod';
 import { useApp } from '@/lib/store';
 
 /** Landing shot: low, near eye level from Upper Hill (Rahimtulla area) looking north-east at the CBD skyline. */
-const HOME = { pos: [-520, 58, 1290] as [number, number, number], target: [130, 62, 260] as [number, number, number] };
+const HOME = { pos: [-560, 300, 1480] as [number, number, number], target: [140, 50, 200] as [number, number, number] };
 export const FOV = 38;
 const ENV_INTENSITY = { day: 0.6, dusk: 0.5, night: 0.35 };
 
@@ -38,7 +38,7 @@ function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: 
   const v = useRef({ dir: new THREE.Vector3(), tmp: new THREE.Vector3(), tgt: new THREE.Vector3() }).current;
 
   useEffect(() => {
-    (window as unknown as { __hearthGL: THREE.WebGLRenderer }).__hearthGL = gl; scene.fog = new THREE.FogExp2('#c6d8e8', 0.00035); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
+    (window as unknown as { __hearthGL: THREE.WebGLRenderer }).__hearthGL = gl; scene.fog = new THREE.FogExp2('#c6d8e8', 0.00009); gl.toneMapping = THREE.NoToneMapping; // tone mapping is done by the ToneMapping effect
     const pm = new THREE.PMREMGenerator(gl), ld = new RGBELoader(); let dead = false;
     (['day', 'dusk', 'night'] as const).forEach((k) => ld.load(`/hdri/${k}.hdr`, (t) => { if (dead) return; envs.current[k] = pm.fromEquirectangular(t).texture; t.dispose(); onReady(); if (k === 'day') scene.environment = envs.current.day!; }));
     return () => { dead = true; pm.dispose(); };

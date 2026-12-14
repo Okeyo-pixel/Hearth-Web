@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /** Warm concrete palette from the style brief. */
-export const PALETTE = ['#D9D3C7', '#CFC8BB', '#E4DFD6', '#BFB8AC', '#C8CCD0'].map((c) => new THREE.Color(c));
+export const PALETTE = ['#EFE9DC', '#D9CFBD', '#C2B9A9', '#E4DFD6', '#A9B3BA', '#CBBBA2', '#9DA6A8', '#F1EEE8'].map((c) => new THREE.Color(c));
 
 /** Adds vertex colours (palette tone, roofs +6%) and per-building info (seed, height) to a non-indexed, y-up geometry. */
 export function prepMassing(g: THREE.BufferGeometry, seed: number, h: number, base: THREE.Color) {

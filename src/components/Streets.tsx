@@ -89,3 +89,21 @@ export function StreetLights() {
   useFrame(() => { g.current.visible = live.night > 0.35; });
   return <group ref={g} visible={false}><instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}><octahedronGeometry args={[2.6, 0]} /><meshBasicMaterial color="#FFD9A0" toneMapped={false} /></instancedMesh></group>;
 }
+
+/** Low-detail distant city outside the OSM extract so the view fills to the horizon (invented filler, not real buildings). */
+export function Backdrop() {
+  const ref = useRef<THREE.InstancedMesh>(null!);
+  const N = 2600;
+  useEffect(() => {
+    const r = rng(77), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), pal = ['#C9C1B2', '#B5AD9F', '#D8D0C0', '#A7AFB2', '#BDB3A0']; let i = 0;
+    while (i < N) {
+      const a = r() * Math.PI * 2, d = 900 + Math.pow(r(), 0.7) * 6500, x = 100 + Math.cos(a) * d, z = 250 + Math.sin(a) * d;
+      if (x > -2300 && x < 960 && z > -590 && z < 2200) continue; // inside the real OSM extract
+      const w = 18 + r() * 40, dp = 18 + r() * 40, h = (6 + r() * 22) * (d < 2500 ? 1.4 : 1) + (r() < 0.03 ? 40 : 0);
+      m.compose(new THREE.Vector3(x, h / 2, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(r() * 4) * 0.4 + 0.1), new THREE.Vector3(w, h, dp));
+      ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, c.set(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.9 + r() * 0.15)); i++;
+    }
+    ref.current.instanceMatrix.needsUpdate = true; ref.current.instanceColor!.needsUpdate = true;
+  }, []);
+  return <instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false}><boxGeometry /><meshStandardMaterial roughness={0.9} /></instancedMesh>;
+}
