@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Sky, Stars } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { City } from './City';
 import { TOD } from './tod';
 import { useApp } from '@/lib/store';
@@ -15,7 +16,9 @@ function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null!), amb = useRef<THREE.AmbientLight>(null!);
   const { scene, gl } = useThree();
   const sunV = useRef(new THREE.Vector3()).current, col = useRef(new THREE.Color()).current;
-  useEffect(() => { scene.fog = new THREE.Fog(p.fog, 300, p.fogFar); gl.toneMapping = THREE.ACESFilmicToneMapping; }, [scene, gl]); // eslint-disable-line
+  useEffect(() => { scene.fog = new THREE.Fog(p.fog, 300, p.fogFar); gl.toneMapping = THREE.ACESFilmicToneMapping;
+    const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45; pm.dispose(); /* local studio env for glass reflections (item 3 swaps in HDRIs) */
+  }, [scene, gl]); // eslint-disable-line
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-2.2 * dt), [az, el] = p.sun, a = THREE.MathUtils.degToRad(az), e = THREE.MathUtils.degToRad(el);
     sunV.lerp(new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)), k);

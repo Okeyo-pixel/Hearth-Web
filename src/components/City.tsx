@@ -11,6 +11,7 @@ import { kes } from '@/lib/format';
 import { focusBuilding } from '@/lib/focus';
 import { makeMassingMaterial, nightAmount, PALETTE, prepMassing } from './massing';
 import { TOD } from './tod';
+import { hasLandmark, LandmarkModel } from './landmarks';
 
 /** Extrude an OSM footprint upward. Side-wall UVs are world metres, so the window tile repeat is set once on the texture. */
 function extrude(fp: Pt[], h: number) {
@@ -72,7 +73,9 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />
+      {hasLandmark(l.id)
+        ? <group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group>
+        : <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />}
       {/* Oversized invisible hit volume: easy to click from the overview */}
       <mesh position={[slabW[2], (l.h + 30) / 2, slabW[3]]} onClick={onClick} {...hover}>
         <boxGeometry args={[slabW[0] + 24, l.h + 30, slabW[1] + 24]} />
