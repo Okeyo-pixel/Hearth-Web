@@ -14,3 +14,4 @@ local-assets/
 *.ckpt
 !public/sample/*.mp4
 !public/sample/*
+.next-dev.log
