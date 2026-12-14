@@ -31,6 +31,22 @@ uniform float uNight; varying vec2 vInfo; varying vec3 vWPos;
 float hash1(float n){ return fract(sin(n) * 43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(0.0, 9.0, vWPos.y));
+{
+  vec3 fn = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+  float isWall = 1.0 - step(0.5, abs(fn.y));
+  float hs = vInfo.x, mid = step(14.0, vInfo.y);
+  float fh = 3.2 + 1.0 * fract(hs * 5.13);                 // floor height varies per building
+  float u = dot(vWPos.xz, normalize(vec2(-fn.z, fn.x) + 1e-5));
+  float yf = fract(vWPos.y / fh), style = fract(hs * 9.7);
+  float line = smoothstep(0.0, 0.06, yf) * (1.0 - smoothstep(0.94, 1.0, yf));       // 0 at floor lines
+  float band = step(0.28, yf) * step(yf, 0.78);                                     // glazing strip
+  float mull = step(0.08, fract(u / (2.4 + 1.6 * fract(hs * 3.3))));                // mullion gaps
+  float f = style < 0.4 ? mix(0.78, 1.0, line)                                       // floor lines only
+          : style < 0.75 ? mix(1.0, 0.66, band)                                      // ribbon windows
+          : mix(1.0, 0.68, band * mull) * mix(0.85, 1.0, line);                      // grid of windows
+  float fade = smoothstep(3.0, 8.0, vWPos.y);
+  diffuseColor.rgb *= mix(1.0, f, isWall * mid * fade);
+}
 diffuseColor.rgb *= mix(1.0, 0.3, uNight);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {

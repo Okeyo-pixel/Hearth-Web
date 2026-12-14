@@ -88,7 +88,7 @@ function HeroTower({ hero: l }: { hero: Hero }) {
       {isSel && floor != null && (
         <mesh position={[slabW[2], Math.min(floor, floorsOf(l)) * FLOOR_H - FLOOR_H / 2, slabW[3]]}>
           <boxGeometry args={[slabW[0] + 1.5, FLOOR_H * 0.92, slabW[1] + 1.5]} />
-          <meshBasicMaterial color="#ffb347" transparent opacity={0.6} depthWrite={false} />
+          <meshBasicMaterial color="#F05A3C" transparent opacity={0.16} depthWrite={false} />
         </mesh>
       )}
       {!isSel && (

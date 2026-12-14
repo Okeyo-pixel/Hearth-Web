@@ -74,3 +74,4 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - **R2-2 surroundings done**: ~2.6k instanced low-detail filler blocks (invented, not real buildings) ring the OSM extract out to ~7 km so the city reaches the horizon; Ngong ridge kept.
 - **R2-3 camera partly done**: landing shot raised (-560, 300, 1480 -> CBD); selected-building distance now scales with height and footprint. Not yet viewed for every tower.
 - Still to do this round: facades (4), real CC photos + credits page (5), UI overlaps/hotspot clustering/phone test (6), optional Google 3D tiles wiring (7).
+- **R2-4 facades done (subtle)**: shader adds per-building floor height, floor lines / ribbon windows / mullion grid (3 styles by seed) on mid/high-rise walls; orange floor band is now a faint 16% outline-tint. At overview distance the lines are only 1-2 px and barely visible (aliasing); clearer when zoomed in. Selected building now framed whole (Teleposta checked).
