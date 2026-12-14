@@ -1,24 +1,24 @@
-export type Landmark = {
-  id: string; name: string; x: number; z: number; w: number; d: number; h: number;
-  shape?: 'kicc'; color: string;
-};
-export type Road = { name: string; w: number; major?: boolean; pts: [number, number][] };
+export type Pt = [number, number];
+export type OsmBuilding = { id: number; name?: string; h: number | null; fp: Pt[] };
+export type OsmRoad = { name?: string; cls: string; oneway: boolean; pts: Pt[] };
+export type Hero = { id: string; name: string; osmId: number; fallbackH: number; x: number; z: number; h: number; fp: Pt[] };
 export type Listing = {
   id: string; buildingId: string; node: string; address: string; floor: number; nla: number;
-  fitOut: "Fitted" | "Shell & Core"; sample: true; rentPerSqm: number; serviceChargePerSqm: number;
-  parking: string; amenities: string[]; suite: string;
+  fitOut: 'Fitted' | 'Shell & Core'; rentPerSqm: number; serviceChargePerSqm: number;
+  parking: string; amenities: string[]; suite: string; sample: true;
 };
 export type TimeOfDay = 'day' | 'golden' | 'evening' | 'night';
 export type Cam = { pos: [number, number, number]; target: [number, number, number]; dur?: number };
 
-/** Walkthrough pipeline job (server-side). */
+/** Walkthrough pipeline job (server side). */
 export type JobStage = 'queued' | 'ingest' | 'reconstruct' | 'camera-path' | 'render' | 'done' | 'error';
+export type CameraShot = { photo: number; move: 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'rise'; seconds: number; prompt: string };
 export type Job = {
-  id: string; listingId: string; provider: string; stage: JobStage; progress: number; message: string;
-  photos: string[];            // URLs of stills
-  cameraPlan: CameraShot[];    // used by the in-browser renderer and as prompts for AI providers
-  videoUrls: string[];         // provider-rendered clips (empty => render in browser)
-  meshUrl?: string;            // optional GLB from an image-to-3D provider
+  id: string; listingId: string; provider: { video: string; mesh: string };
+  stage: JobStage; progress: number; message: string;
+  photos: string[];            // URLs of the stills
+  cameraPlan: CameraShot[];
+  videoUrl?: string;           // provider clip; absent => browser renders a Ken-Burns cut from stills
+  meshUrl?: string;            // GLB/splat from the mesh provider
   error?: string;
 };
-export type CameraShot = { photo: number; move: 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'rise'; seconds: number; prompt: string };
