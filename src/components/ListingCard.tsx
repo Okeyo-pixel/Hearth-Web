@@ -42,7 +42,7 @@ export function ListingCard() {
         <div><dt>Parking</dt><dd>{l.parking}</dd></div>
       </dl>
       <ul className="chips">{l.amenities.map((a) => <li key={a}>{a}</li>)}</ul>
-      {l.unit && <LeaseCalculator key={l.id} u={l.unit} />}
+      {l.unit && <LeaseCalculator key={l.id} u={l.unit} units={units} />}
       {l.unit && (
         <div className="srcfoot"><b>Market source &amp; 3D twin</b>
           {l.unit.provenance === 'sample' ? <p>Sample data: no live source yet. Figures are placeholders, not an advertised price.</p>

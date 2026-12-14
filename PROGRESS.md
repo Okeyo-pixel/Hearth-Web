@@ -94,3 +94,7 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - Phone width (400 px iframe): one row of buttons, wordmark backed, time capsule fits. Not tested on a real phone.
 - `next build` passes. Dev server stopped (was mine, PID 18224).
 - Not checked by me this round: Night view and a selected ICEA after the changes; Evening, Day, Golden viewed.
+
+## Round 3 follow-up check
+- Night view and selected ICEA viewed in Chrome (dev server): night windows vary and read well; selected tint is still fairly strong on ICEA at night.
+- Fixed: lease calculator now follows the sqm/sqft toggle (it always showed sqft). Typecheck passes; calculator change not re-viewed in browser.
