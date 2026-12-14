@@ -1,0 +1,38 @@
+{
+  "_note": "Schematic Nairobi CBD layout in metres. x = east, z = south, origin = Kenyatta Ave / Moi Ave junction. Heights are approximate. NOT survey-accurate; use blender/build_nairobi_cbd.py --osm for real footprints.",
+  "floorHeight": 3.8,
+  "roads": [
+    { "name": "Uhuru Highway", "w": 44, "major": true, "pts": [[-430,-700],[-430,900]] },
+    { "name": "Moi Avenue", "w": 26, "major": true, "pts": [[0,-450],[0,520]] },
+    { "name": "Kimathi Street", "w": 16, "pts": [[-140,-450],[-140,520]] },
+    { "name": "Tom Mboya Street", "w": 16, "pts": [[140,-450],[140,520]] },
+    { "name": "Ronald Ngala Street", "w": 16, "pts": [[280,-450],[280,520]] },
+    { "name": "Harambee Avenue", "w": 18, "pts": [[-430,-260],[420,-260]] },
+    { "name": "Mama Ngina Street", "w": 16, "pts": [[-430,-130],[420,-130]] },
+    { "name": "Kenyatta Avenue", "w": 28, "major": true, "pts": [[-430,0],[420,0]] },
+    { "name": "Muindi Mbingu Street", "w": 14, "pts": [[-430,130],[420,130]] },
+    { "name": "Haile Selassie Avenue", "w": 26, "major": true, "pts": [[-430,260],[420,260]] },
+    { "name": "Upper Hill Road", "w": 24, "major": true, "pts": [[-430,260],[-560,450],[-700,640]] },
+    { "name": "Waiyaki Way", "w": 30, "major": true, "pts": [[-430,-260],[-800,-600],[-1150,-900]] }
+  ],
+  "park": { "name": "Uhuru Park", "x0": -780, "x1": -470, "z0": -140, "z1": 220 },
+  "landmarks": [
+    { "id": "kicc", "name": "KICC", "x": -80, "z": -200, "w": 34, "d": 34, "h": 105, "shape": "kicc", "color": "#d9d4c7" },
+    { "id": "times-tower", "name": "Times Tower", "x": -230, "z": 222, "w": 56, "d": 44, "h": 100, "color": "#8aa4b8" },
+    { "id": "anniversary-towers", "name": "Anniversary Towers", "x": 330, "z": -70, "w": 48, "d": 40, "h": 92, "color": "#b8b2a4" },
+    { "id": "icea-building", "name": "ICEA Building", "x": 80, "z": -38, "w": 46, "d": 36, "h": 78, "color": "#9aa8b4" },
+    { "id": "coop-house", "name": "Co-operative Bank House", "x": -75, "z": 232, "w": 50, "d": 38, "h": 92, "color": "#7f98a6" },
+    { "id": "nation-centre", "name": "Nation Centre", "x": -178, "z": -92, "w": 42, "d": 34, "h": 68, "color": "#a59f94" },
+    { "id": "britam-tower", "name": "Britam Tower", "x": -740, "z": 700, "w": 44, "d": 44, "h": 200, "color": "#7e9fb5" },
+    { "id": "uap-tower", "name": "UAP Old Mutual Tower", "x": -640, "z": 630, "w": 42, "d": 42, "h": 163, "color": "#8fa7b9" },
+    { "id": "delta-corner", "name": "Delta Corner", "x": -1160, "z": -960, "w": 52, "d": 40, "h": 70, "color": "#a9b4bd" },
+    { "id": "the-dual", "name": "The Dual", "x": -1270, "z": -880, "w": 40, "d": 40, "h": 84, "color": "#6f8da3" },
+    { "id": "one-padmore", "name": "One Padmore", "x": -1050, "z": -868, "w": 38, "d": 34, "h": 66, "color": "#b0b6b0" }
+  ],
+  "clusters": [
+    { "name": "Upper Hill", "x": -690, "z": 660, "r": 260, "count": 26, "hMin": 25, "hMax": 90 },
+    { "name": "Westlands", "x": -1150, "z": -900, "r": 260, "count": 26, "hMin": 18, "hMax": 60 }
+  ],
+  "blockEdgesX": [-430, -140, 0, 140, 280, 420],
+  "blockEdgesZ": [-260, -130, 0, 130, 260, 390]
+}

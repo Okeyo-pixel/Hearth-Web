@@ -1,0 +1,87 @@
+{
+  "_disclaimer": "SAMPLE DATA. Building names are real Nairobi landmarks used for orientation only; floors, areas, rents, fit-out, availability and amenities are fictional placeholders (sample:true), not market inventory.",
+  "listings": [
+    {
+      "id": "L01",
+      "buildingId": "times-tower",
+      "node": "CBD",
+      "address": "Haile Selassie Avenue, Nairobi CBD",
+      "floor": 14,
+      "nla": 620,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1450,
+      "serviceChargePerSqm": 280,
+      "parking": "1:50 sqm basement + visitor bays",
+      "amenities": [
+        "Standby generator (100% backup)",
+        "6 high-speed lifts",
+        "Fibre (3 ISPs)",
+        "24h security & CCTV",
+        "Basement parking"
+      ],
+      "suite": "Full-floor fitted office, 5 meeting rooms, reception",
+      "sample": true
+    },
+    {
+      "id": "L02",
+      "buildingId": "times-tower",
+      "node": "CBD",
+      "address": "Haile Selassie Avenue, Nairobi CBD",
+      "floor": 21,
+      "nla": 310,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1250,
+      "serviceChargePerSqm": 280,
+      "parking": "1:50 sqm basement",
+      "amenities": [
+        "Standby generator",
+        "6 high-speed lifts",
+        "Fibre-ready",
+        "Basement parking"
+      ],
+      "suite": "Half-floor open-plan shell, panoramic Uhuru Park views",
+      "sample": true
+    },
+    {
+      "id": "L04",
+      "buildingId": "icea-building",
+      "node": "CBD",
+      "address": "Kenyatta Avenue, Nairobi CBD",
+      "floor": 11,
+      "nla": 260,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1550,
+      "serviceChargePerSqm": 300,
+      "parking": "Limited, 1:100 sqm",
+      "amenities": [
+        "Generator backup",
+        "Fibre",
+        "High-speed lifts",
+        "Kenyatta Ave frontage"
+      ],
+      "suite": "Executive suite with reception & 2 meeting rooms",
+      "sample": true
+    },
+    {
+      "id": "L05",
+      "buildingId": "coop-house",
+      "node": "CBD",
+      "address": "Haile Selassie Avenue, Nairobi CBD",
+      "floor": 16,
+      "nla": 540,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1200,
+      "serviceChargePerSqm": 260,
+      "parking": "1:55 sqm basement",
+      "amenities": [
+        "Full generator backup",
+        "Fibre",
+        "Backup water",
+        "Basement parking",
+        "Prayer room"
+      ],
+      "suite": "Large floor plate, column-free core design",
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules
+.next
+.env
+.env.local
+.data/
+local-assets/
+*.glb
+*.gltf
+*.splat
+*.ply
+*.mp4
+*.webm
+*.safetensors
+*.ckpt
+!public/sample/*.mp4
