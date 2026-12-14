@@ -8,6 +8,7 @@ import { buildings, heroIds, heroes, listingsFor, rng, roads, FLOOR_H, floorsOf 
 import type { Hero, Pt } from '@/lib/types';
 import { useApp } from '@/lib/store';
 import { kes } from '@/lib/format';
+import { focusBuilding } from '@/lib/focus';
 import { makeWindowTextures } from './textures';
 import { TOD } from './tod';
 
@@ -64,7 +65,7 @@ export function City() {
 }
 
 function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Texture; emissiveMap: THREE.Texture }) {
-  const { select, setHovered, flyTo, hovered, selected, floor, tod } = useApp();
+  const { setHovered, hovered, selected, floor, tod } = useApp();
   const mat = useRef<THREE.MeshStandardMaterial>(null!);
   const geo = useMemo(() => extrude(l.fp, l.h), [l]);
   const isSel = selected === l.id, isHover = hovered === l.id;
@@ -74,19 +75,18 @@ function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Textu
     mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, TOD[tod].windows, 2, dt);
     mat.current.color.lerp(target.set(isSel || isHover ? '#ffe2b8' : '#d7e3ee'), 0.15);
   });
-  const onClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation();
-    select(l.id, has[0].floor);
-    const d = Math.max(170, l.h * 1.7);
-    flyTo({ pos: [l.x + d * 0.6, l.h * 0.7 + 30, l.z + d * 0.9], target: [l.x, l.h * 0.55, l.z], dur: 2.2 });
-  };
+  const onClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); focusBuilding(l.id); };
+  const hover = { onPointerOver: (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHovered(l.id); document.body.style.cursor = 'pointer'; }, onPointerOut: () => { setHovered(null); document.body.style.cursor = ''; } };
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      <mesh geometry={geo} castShadow receiveShadow onClick={onClick}
-        onPointerOver={(e) => { e.stopPropagation(); setHovered(l.id); document.body.style.cursor = 'pointer'; }}
-        onPointerOut={() => { setHovered(null); document.body.style.cursor = ''; }}>
+      <mesh geometry={geo} castShadow receiveShadow onClick={onClick} {...hover}>
         <meshStandardMaterial ref={mat} map={map} emissiveMap={emissiveMap} emissive="#fff" emissiveIntensity={0} roughness={0.4} metalness={0.05} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Oversized invisible hit volume: easy to click from the overview */}
+      <mesh position={[slabW[2], (l.h + 30) / 2, slabW[3]]} onClick={onClick} {...hover}>
+        <boxGeometry args={[slabW[0] + 24, l.h + 30, slabW[1] + 24]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       {isSel && floor != null && (
         <mesh position={[slabW[2], Math.min(floor, floorsOf(l)) * FLOOR_H - FLOOR_H / 2, slabW[3]]}>
@@ -95,8 +95,8 @@ function HeroTower({ hero: l, map, emissiveMap }: { hero: Hero; map: THREE.Textu
         </mesh>
       )}
       {!isSel && (
-        <Html position={[0, l.h + 16, 0]} center distanceFactor={500} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-          <div className={`pin ${isHover ? 'hot' : ''}`}>
+        <Html position={[0, l.h + 16, 0]} center distanceFactor={500} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
+          <div className={`pin ${isHover ? 'hot' : ''}`} onClick={() => focusBuilding(l.id)} onPointerEnter={() => setHovered(l.id)} onPointerLeave={() => setHovered(null)}>
             <b>{l.name}</b><span>{has.length} to let · from {kes(Math.min(...has.map((h) => h.rentPerSqm)))}/sqm <i>sample</i></span>
           </div>
         </Html>

@@ -10,11 +10,7 @@ export const listings = listingData.listings as Listing[];
 export const disclaimer = listingData._disclaimer;
 
 /** The three slice buildings, bound to real OSM footprints. Height falls back when OSM has no tag. */
-const HERO_DEFS = [
-  { id: 'times-tower', name: 'Times Tower', osmId: 1579741701, fallbackH: 100 },
-  { id: 'icea-building', name: 'ICEA Building', osmId: 1580261147, fallbackH: 78 },
-  { id: 'coop-house', name: 'Co-operative Bank House', osmId: 1560492613, fallbackH: 90 },
-];
+const HERO_DEFS = listingData.heroes as { id: string; name: string; osmId: number; fallbackH: number }[];
 export const heroes: Hero[] = HERO_DEFS.map((d) => {
   const b = buildings.find((x) => x.id === d.osmId)!;
   const x = b.fp.reduce((s, p) => s + p[0], 0) / b.fp.length, z = b.fp.reduce((s, p) => s + p[1], 0) / b.fp.length;

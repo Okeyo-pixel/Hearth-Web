@@ -29,7 +29,17 @@
 - Rendering the cut runs in real time and slows in a background tab.
 - Not checked: fps, mobile, Firefox/Safari (MediaRecorder codecs).
 
+## Update 2 (after Maurice's answers)
+- Done: 14 buildings matched to OSM ids (11 CBD + 3 Upper Hill: Britam, UAP Old Mutual, Rahimtulla), 16 sample listings with `rentBasis: indicative`; OSM bbox extended to Upper Hill (4,307 buildings); bigger invisible click volumes, clickable pins, building list. Tested: tsc pass, list click flies to Britam Tower, real mouse click on ICEA pin opens card.
+- `docs/DATA_SOURCES.md` records OSM (ODbL) and the cited rent ranges. Wikidata / Wikimedia Commons not yet used.
+- **Push to GitHub: NOT done.** `gh` is not installed, no stored GitHub credentials, and `github.com/Hearth-Web/Hearth-Web` does not exist or is private. I did not guess an account.
+- Free video path (depth-based 2.5D parallax via transformers.js, WebM duration fix) not started yet.
+- Unchecked: the "OK3YO specs" file Maurice attached to his message did not reach this session, so nothing was saved to memory.
+- Known: invisible hit volumes can block clicks on buildings behind them; Upper Hill is ~1.7 km from the home view (use the list).
+
 ## Waiting on Maurice
+1. GitHub: your exact repo URL (e.g. https://github.com/<user>/Hearth-Web) and a way to authenticate (install `gh` and run `gh auth login`, or have credentials set), then I push.
+2. Re-send the OK3YO specs as text here (the attachment did not arrive).
 1. Go-ahead and URL for the Hearth-Web GitHub repo (push is not done).
 2. Video provider choice: paid fal.ai key, or free local ComfyUI (Wan/SVD)? Phase 5 is blocked on this.
 3. Real listings and photos, if you have them (current data is sample).

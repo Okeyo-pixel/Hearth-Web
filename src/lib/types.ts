@@ -5,7 +5,7 @@ export type Hero = { id: string; name: string; osmId: number; fallbackH: number;
 export type Listing = {
   id: string; buildingId: string; node: string; address: string; floor: number; nla: number;
   fitOut: 'Fitted' | 'Shell & Core'; rentPerSqm: number; serviceChargePerSqm: number;
-  parking: string; amenities: string[]; suite: string; sample: true;
+  parking: string; amenities: string[]; suite: string; sample: true; rentBasis: 'indicative';
 };
 export type TimeOfDay = 'day' | 'golden' | 'evening' | 'night';
 export type Cam = { pos: [number, number, number]; target: [number, number, number]; dur?: number };

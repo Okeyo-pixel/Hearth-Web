@@ -21,7 +21,7 @@ Checks: OSM footprints + heights extruded; roads; orbit camera; day/golden/eveni
 ## Phase 3 — Listings  [~]
 Checks: 3 buildings clickable → card in KES with sample label.
 - [x] 3 buildings clickable, KES card, sample labels
-- [ ] Prompt asked for 8–15 listings: only 4 listings across 3 buildings (trimmed per refinement #3). Expand in Phase 6.
+- [x] 16 sample listings across 14 buildings (11 CBD + 3 Upper Hill)
 
 ## Phase 4 — Pipeline  [x] (checkpoint)
 Checks: upload stills → job → mock result → player; stills vs video.

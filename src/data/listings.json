@@ -1,5 +1,91 @@
 {
-  "_disclaimer": "SAMPLE DATA. Building names are real Nairobi landmarks used for orientation only; floors, areas, rents, fit-out, availability and amenities are fictional placeholders (sample:true), not market inventory.",
+  "_disclaimer": "SAMPLE DATA. Building names/heights come from OpenStreetMap. Floors, areas, fit-out, availability and amenities are fictional placeholders (sample:true). Rents are sample figures within indicative public market ranges (see docs/DATA_SOURCES.md), not real listings.",
+  "heroes": [
+    {
+      "id": "times-tower",
+      "name": "Times Tower",
+      "osmId": 1579741701,
+      "fallbackH": 100
+    },
+    {
+      "id": "icea-building",
+      "name": "ICEA Building",
+      "osmId": 1580261147,
+      "fallbackH": 78
+    },
+    {
+      "id": "coop-house",
+      "name": "Co-operative Bank House",
+      "osmId": 1560492613,
+      "fallbackH": 90
+    },
+    {
+      "id": "anniversary-towers",
+      "name": "Anniversary Towers",
+      "osmId": 1558267697,
+      "fallbackH": 80
+    },
+    {
+      "id": "kicc",
+      "name": "KICC",
+      "osmId": 1577485374,
+      "fallbackH": 105
+    },
+    {
+      "id": "teleposta-towers",
+      "name": "Teleposta Towers",
+      "osmId": 101987509,
+      "fallbackH": 120
+    },
+    {
+      "id": "nation-media-house",
+      "name": "Nation Centre",
+      "osmId": 1580261148,
+      "fallbackH": 70
+    },
+    {
+      "id": "hazina-towers",
+      "name": "Hazina Towers",
+      "osmId": 1579902361,
+      "fallbackH": 90
+    },
+    {
+      "id": "view-park-towers",
+      "name": "View Park Towers",
+      "osmId": 1579752218,
+      "fallbackH": 68
+    },
+    {
+      "id": "lonrho-house",
+      "name": "Lonrho House",
+      "osmId": 1577489519,
+      "fallbackH": 60
+    },
+    {
+      "id": "absa-towers",
+      "name": "Absa Towers",
+      "osmId": 1586113276,
+      "fallbackH": 60
+    },
+    {
+      "id": "britam-tower",
+      "name": "Britam Tower",
+      "osmId": 1413935255,
+      "fallbackH": 200
+    },
+    {
+      "id": "uap-tower",
+      "name": "UAP Old Mutual Tower",
+      "osmId": 1577488302,
+      "fallbackH": 163
+    },
+    {
+      "id": "rahimtulla-tower",
+      "name": "Rahimtulla Tower",
+      "osmId": 239064716,
+      "fallbackH": 54
+    }
+  ],
   "listings": [
     {
       "id": "L01",
@@ -9,15 +95,16 @@
       "floor": 14,
       "nla": 620,
       "fitOut": "Fitted",
-      "rentPerSqm": 1450,
+      "rentPerSqm": 1550,
       "serviceChargePerSqm": 280,
-      "parking": "1:50 sqm basement + visitor bays",
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
       "amenities": [
-        "Standby generator (100% backup)",
-        "6 high-speed lifts",
-        "Fibre (3 ISPs)",
-        "24h security & CCTV",
-        "Basement parking"
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
       ],
       "suite": "Full-floor fitted office, 5 meeting rooms, reception",
       "sample": true
@@ -30,57 +117,326 @@
       "floor": 21,
       "nla": 310,
       "fitOut": "Shell & Core",
-      "rentPerSqm": 1250,
+      "rentPerSqm": 1350,
       "serviceChargePerSqm": 280,
-      "parking": "1:50 sqm basement",
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
       "amenities": [
         "Standby generator",
-        "6 high-speed lifts",
-        "Fibre-ready",
-        "Basement parking"
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
       ],
-      "suite": "Half-floor open-plan shell, panoramic Uhuru Park views",
+      "suite": "Half-floor open-plan shell",
       "sample": true
     },
     {
-      "id": "L04",
+      "id": "L03",
       "buildingId": "icea-building",
       "node": "CBD",
       "address": "Kenyatta Avenue, Nairobi CBD",
       "floor": 11,
       "nla": 260,
       "fitOut": "Fitted",
-      "rentPerSqm": 1550,
+      "rentPerSqm": 1500,
       "serviceChargePerSqm": 300,
-      "parking": "Limited, 1:100 sqm",
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
       "amenities": [
         "Generator backup",
-        "Fibre",
+        "Fibre-ready",
         "High-speed lifts",
-        "Kenyatta Ave frontage"
+        "CCTV",
+        "Backup water"
       ],
       "suite": "Executive suite with reception & 2 meeting rooms",
       "sample": true
     },
     {
-      "id": "L05",
+      "id": "L04",
       "buildingId": "coop-house",
       "node": "CBD",
       "address": "Haile Selassie Avenue, Nairobi CBD",
       "floor": 16,
       "nla": 540,
       "fitOut": "Shell & Core",
-      "rentPerSqm": 1200,
+      "rentPerSqm": 1300,
       "serviceChargePerSqm": 260,
-      "parking": "1:55 sqm basement",
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
       "amenities": [
-        "Full generator backup",
+        "Standby generator",
         "Fibre",
-        "Backup water",
+        "Lifts",
         "Basement parking",
-        "Prayer room"
+        "24h security"
       ],
-      "suite": "Large floor plate, column-free core design",
+      "suite": "Large floor plate, central core",
+      "sample": true
+    },
+    {
+      "id": "L05",
+      "buildingId": "anniversary-towers",
+      "node": "CBD",
+      "address": "University Way, Nairobi CBD",
+      "floor": 9,
+      "nla": 480,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1400,
+      "serviceChargePerSqm": 250,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Fitted open-plan, 3 boardrooms",
+      "sample": true
+    },
+    {
+      "id": "L06",
+      "buildingId": "kicc",
+      "node": "CBD",
+      "address": "Harambee Avenue, Nairobi CBD",
+      "floor": 12,
+      "nla": 180,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1650,
+      "serviceChargePerSqm": 320,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Boutique executive suites",
+      "sample": true
+    },
+    {
+      "id": "L07",
+      "buildingId": "teleposta-towers",
+      "node": "CBD",
+      "address": "Kenyatta Avenue, Nairobi CBD",
+      "floor": 18,
+      "nla": 400,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1450,
+      "serviceChargePerSqm": 270,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Fitted floor with city views",
+      "sample": true
+    },
+    {
+      "id": "L08",
+      "buildingId": "nation-media-house",
+      "node": "CBD",
+      "address": "Kimathi Street, Nairobi CBD",
+      "floor": 7,
+      "nla": 350,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1200,
+      "serviceChargePerSqm": 230,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Fitted floor wing, 2 meeting rooms",
+      "sample": true
+    },
+    {
+      "id": "L09",
+      "buildingId": "hazina-towers",
+      "node": "CBD",
+      "address": "Monrovia Street, Nairobi CBD",
+      "floor": 10,
+      "nla": 300,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1150,
+      "serviceChargePerSqm": 240,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Flexible shell floor",
+      "sample": true
+    },
+    {
+      "id": "L10",
+      "buildingId": "view-park-towers",
+      "node": "CBD",
+      "address": "Utalii Lane, Nairobi CBD",
+      "floor": 8,
+      "nla": 330,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1250,
+      "serviceChargePerSqm": 240,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Fitted floor, boardroom",
+      "sample": true
+    },
+    {
+      "id": "L11",
+      "buildingId": "lonrho-house",
+      "node": "CBD",
+      "address": "Standard Street, Nairobi CBD",
+      "floor": 6,
+      "nla": 250,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1100,
+      "serviceChargePerSqm": 220,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Shell floor, divisible",
+      "sample": true
+    },
+    {
+      "id": "L12",
+      "buildingId": "absa-towers",
+      "node": "CBD",
+      "address": "Loita Street, Nairobi CBD",
+      "floor": 9,
+      "nla": 380,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1350,
+      "serviceChargePerSqm": 250,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Fitted open-plan",
+      "sample": true
+    },
+    {
+      "id": "L13",
+      "buildingId": "britam-tower",
+      "node": "Upper Hill",
+      "address": "Hospital Road, Upper Hill",
+      "floor": 30,
+      "nla": 700,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1700,
+      "serviceChargePerSqm": 340,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Grade A full floor, 6 meeting rooms",
+      "sample": true
+    },
+    {
+      "id": "L14",
+      "buildingId": "britam-tower",
+      "node": "Upper Hill",
+      "address": "Hospital Road, Upper Hill",
+      "floor": 24,
+      "nla": 350,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1600,
+      "serviceChargePerSqm": 340,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Half-floor shell",
+      "sample": true
+    },
+    {
+      "id": "L15",
+      "buildingId": "uap-tower",
+      "node": "Upper Hill",
+      "address": "Upper Hill Road, Upper Hill",
+      "floor": 22,
+      "nla": 420,
+      "fitOut": "Shell & Core",
+      "rentPerSqm": 1600,
+      "serviceChargePerSqm": 320,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Generator backup",
+        "Fibre-ready",
+        "High-speed lifts",
+        "CCTV",
+        "Backup water"
+      ],
+      "suite": "Half-floor shell, Ngong Hills views",
+      "sample": true
+    },
+    {
+      "id": "L16",
+      "buildingId": "rahimtulla-tower",
+      "node": "Upper Hill",
+      "address": "Upper Hill Road, Upper Hill",
+      "floor": 8,
+      "nla": 300,
+      "fitOut": "Fitted",
+      "rentPerSqm": 1350,
+      "serviceChargePerSqm": 260,
+      "rentBasis": "indicative",
+      "parking": "1:50 sqm (sample)",
+      "amenities": [
+        "Standby generator",
+        "Fibre",
+        "Lifts",
+        "Basement parking",
+        "24h security"
+      ],
+      "suite": "Fitted floor",
       "sample": true
     }
   ]

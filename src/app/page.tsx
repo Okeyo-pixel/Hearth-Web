@@ -4,13 +4,14 @@ import { useApp } from '@/lib/store';
 import { TOD } from '@/components/tod';
 import { ListingCard } from '@/components/ListingCard';
 import { WalkthroughPanel } from '@/components/WalkthroughPanel';
-import { attribution, disclaimer } from '@/lib/data';
+import { attribution, disclaimer, heroes, listingsFor } from '@/lib/data';
+import { focusBuilding } from '@/lib/focus';
 import type { TimeOfDay } from '@/lib/types';
 
 const Scene = dynamic(() => import('@/components/Scene').then((m) => m.Scene), { ssr: false });
 
 export default function Page() {
-  const { tod, setTod, panel } = useApp();
+  const { tod, setTod, panel, selected } = useApp();
   return (
     <main>
       <Scene />
@@ -21,6 +22,9 @@ export default function Page() {
           <button onClick={() => (window as unknown as { hearthHome?: () => void }).hearthHome?.()}>⌂ Overview</button>
         </div>
       </header>
+      <nav className="list"><h3>Offices to let <span className="sample">SAMPLE</span></h3>
+        {(['CBD', 'Upper Hill'] as const).map((n) => <div key={n}><h4>{n}</h4>{heroes.filter((h) => listingsFor(h.id)[0]?.node === n).map((h) => <button key={h.id} className={selected === h.id ? 'on' : ''} onClick={() => focusBuilding(h.id)}>{h.name}<small>{listingsFor(h.id).length}</small></button>)}</div>)}
+      </nav>
       <div className="hint">Click a labelled tower · drag to orbit · scroll to zoom · right-drag to pan</div>
       <ListingCard />
       {panel === 'walkthrough' && <WalkthroughPanel />}

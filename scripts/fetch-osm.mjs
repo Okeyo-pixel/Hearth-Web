@@ -1,7 +1,7 @@
 // Fetch Nairobi CBD building footprints from OpenStreetMap (Overpass) -> src/data/osm-cbd.json
 // Data (c) OpenStreetMap contributors, ODbL 1.0 — https://www.openstreetmap.org/copyright
 import fs from 'node:fs';
-const [S, W, N, E] = [-1.2915, 36.8110, -1.2790, 36.8280]; // bbox around CBD
+const [S, W, N, E] = [-1.3040, 36.8000, -1.2790, 36.8290]; // CBD + Upper Hill
 const ORIGIN = { lat: -1.2842, lon: 36.8205 };               // ~Kenyatta Ave / Moi Ave; scene (0,0)
 const mLat = 110574, mLon = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
 async function overpass(q) {
