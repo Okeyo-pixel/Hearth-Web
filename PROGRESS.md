@@ -98,3 +98,8 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 ## Round 3 follow-up check
 - Night view and selected ICEA viewed in Chrome (dev server): night windows vary and read well; selected tint is still fairly strong on ICEA at night.
 - Fixed: lease calculator now follows the sqm/sqft toggle (it always showed sqft). Typecheck passes; calculator change not re-viewed in browser.
+
+## Photoreal 3D (Google) tested with a real token
+- Token saved to .env.local (git-ignored) as CESIUM_ION_TOKEN; tiles load (Cesium ion asset 2275207 -> tile.googleapis.com, HTTP 200).
+- Bug fixed: tiles were anchored at ellipsoid height 0 but Nairobi is ~1,650 m up, so the real city floated above the camera (blank orange view). Anchor height now 1650 (`ORIGIN_HEIGHT` in Tiles3D.tsx); may need small tuning.
+- Result: real photogrammetry 3D of Nairobi CBD shows; 59 fps (3 s probe, Iris Xe, ~1074 px viewport, Skyline view). Overlay hotspots still use OSM heights, so a few may not sit exactly on rooftops. Live site NOT yet updated: needs CESIUM_ION_TOKEN in Vercel (Vercel CLI not installed/signed in here).
