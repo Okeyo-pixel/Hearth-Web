@@ -64,7 +64,7 @@ select { font:inherit; color:var(--ink); background:#1a1f27; border:1px solid va
 .wordmark { position:absolute; top:18px; left:22px; z-index:30; text-shadow:0 1px 12px rgba(255,255,255,.5); } .wordmark b { font:700 26px var(--f-display); letter-spacing:.3em; } .wordmark span { display:block; font-size:12px; color:var(--g-mute); margin-top:-2px; }
 .pills { position:absolute; top:16px; right:18px; display:flex; gap:8px; z-index:30; }
 .pill, button.pill { background:var(--g-bg); color:var(--g-ink); backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,.6); border-radius:99px; padding:9px 16px; font-weight:500; box-shadow:0 4px 16px rgba(17,20,24,.12); }
-button.pill:hover:not(:disabled) { background:#fff; } button.pill.on { background:var(--g-ink); color:#fff; border-color:var(--g-ink); }
+button.pill:hover:not(:disabled):not(.on) { background:#fff; } button.pill.on { background:var(--g-ink); color:#fff; border-color:var(--g-ink); }
 .pop, .sheet { position:absolute; top:66px; right:18px; width:300px; padding:16px; color:var(--g-ink); max-height:70vh; overflow:auto; }
 .pop h4, .sheet h4 { margin:0 0 10px; font:600 20px var(--f-display); letter-spacing:.04em; text-transform:uppercase; } .sheet h5 { margin:12px 0 4px; font-size:11px; color:var(--g-mute); letter-spacing:.1em; text-transform:uppercase; }
 .row { display:flex; justify-content:space-between; align-items:center; } .tiny { font-size:11px; color:var(--g-mute); margin:12px 0 0; }

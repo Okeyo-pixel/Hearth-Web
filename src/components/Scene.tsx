@@ -18,11 +18,14 @@ const HOME = { pos: [-560, 300, 1480] as [number, number, number], target: [140,
 export const FOV = 38;
 const ENV_INTENSITY = { day: 0.6, dusk: 0.5, night: 0.35 };
 
+/** The dome is re-centred on the camera every frame and sits inside the camera far plane (16000), so zooming out can never leave it and expose the black clear colour. */
+const SKY_R = 12000;
+
 /** Gradient sky dome (horizon -> zenith) with a soft sun glow. Colours come from the time-of-day keyframes. */
-function Sky({ dome }: { dome: React.RefObject<THREE.ShaderMaterial | null> }) {
+function Sky({ dome, mesh }: { dome: React.RefObject<THREE.ShaderMaterial | null>; mesh: React.RefObject<THREE.Mesh | null> }) {
   return (
-    <mesh renderOrder={-10} frustumCulled={false}>
-      <sphereGeometry args={[9000, 32, 16]} />
+    <mesh ref={mesh as never} renderOrder={-10} frustumCulled={false}>
+      <sphereGeometry args={[SKY_R, 32, 16]} />
       <shaderMaterial ref={dome as never} side={THREE.BackSide} depthWrite={false} toneMapped={false}
         uniforms={{ hor: { value: new THREE.Color() }, zen: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: new THREE.Color() } }}
         vertexShader="varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"
@@ -33,7 +36,7 @@ function Sky({ dome }: { dome: React.RefObject<THREE.ShaderMaterial | null> }) {
 
 function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: () => void }) {
   const sun = useRef<THREE.DirectionalLight>(null!), moon = useRef<THREE.DirectionalLight>(null!), amb = useRef<THREE.AmbientLight>(null!);
-  const dome = useRef<THREE.ShaderMaterial>(null), stars = useRef<THREE.Group>(null!);
+  const dome = useRef<THREE.ShaderMaterial>(null), skyMesh = useRef<THREE.Mesh>(null), stars = useRef<THREE.Group>(null!);
   const { scene, gl } = useThree();
   const cur = useRef(useApp.getState().hour), envs = useRef<Partial<Record<'day' | 'dusk' | 'night', THREE.Texture>>>({});
   const envKey = useRef<'day' | 'dusk' | 'night'>('day'), envFade = useRef(1), wasNight = useRef(false);
@@ -64,7 +67,7 @@ function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: 
     amb.current.color.copy(p.ambC); amb.current.intensity = p.amb * exp;
     // sky + fog
     if (dome.current) { const u = dome.current.uniforms; u.hor.value.copy(p.hor); u.zen.value.copy(p.zen); u.sunDir.value.copy(v.dir); u.glow.value.copy(p.sun).multiplyScalar(Math.max(0, p.sunI / 3)); }
-    (scene.fog as THREE.FogExp2).color.copy(p.hor); scene.background = null;
+    { const f = scene.fog as THREE.FogExp2, ph = useApp.getState().tiles.on; f.color.copy(p.hor); state.gl.setClearColor(p.hor, 1); skyMesh.current?.position.copy(state.camera.position); f.density = ph ? 0.00005 : 0.00016; } scene.background = null; // real imagery: only a faint haze, so detail shows through
     stars.current.visible = p.night > 0.6; stars.current.position.copy(state.camera.position);
     // environment: fade out, swap, fade in
     if (p.env !== envKey.current && envs.current[p.env]) { envFade.current = Math.max(0, envFade.current - dt * 3); if (envFade.current <= 0.02) { envKey.current = p.env; scene.environment = envs.current[p.env]!; } }
@@ -76,7 +79,7 @@ function Lights({ onNight, onReady }: { onNight: (b: boolean) => void; onReady: 
     <ambientLight ref={amb} />
     <directionalLight ref={sun} castShadow shadow-mapSize={[1536, 1536]} shadow-bias={-0.0004} shadow-camera-far={4000} />
     <directionalLight ref={moon} color="#8CA0D0" />
-    <Sky dome={dome} />
+    <Sky dome={dome} mesh={skyMesh} />
     <group ref={stars}><Stars radius={3000} depth={200} count={3000} factor={9} fade /></group>
   </>);
 }

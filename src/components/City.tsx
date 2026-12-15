@@ -25,6 +25,9 @@ function extrude(fp: Pt[], h: number) {
 }
 const hash = (n: number) => ((Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296);
 
+/** Buildings at least this tall (OSM height, m) are still drawn over the Google imagery. */
+const TOWER_MIN_H = 28;
+
 export function City() {
   const photoreal = useApp((s) => s.tiles.on);
   const { mat, uNight } = useMemo(() => makeMassingMaterial(), []);
@@ -32,10 +35,10 @@ export function City() {
 
   // All non-hero OSM buildings merged into one mesh = one draw call. Plain concrete massing; windows are procedural (night only).
   const skyline = useMemo(() => {
-    const geos: THREE.BufferGeometry[] = [];
+    const geos: THREE.BufferGeometry[] = [], tall: THREE.BufferGeometry[] = [];
     for (const b of buildings) {
       if (heroIds.has(b.id) || b.fp.length < 3) continue;
-      const h = b.h ?? 9 + hash(b.id) * 24, base = PALETTE[Math.floor(hash(b.id + 1) * PALETTE.length)];
+      const first = geos.length, h = b.h ?? 9 + hash(b.id) * 24, base = PALETTE[Math.floor(hash(b.id + 1) * PALETTE.length)];
       try {
         geos.push(prepMassing(extrude(b.fp, h).toNonIndexed(), hash(b.id + 3), h, base));
         if (h > 10 && b.fp.length >= 4) { // roof clutter: plant room, stair core, water tank (varied per building)
@@ -45,14 +48,17 @@ export function City() {
           if (r2 < 0.4) { const t = new THREE.CylinderGeometry(1.5, 1.5, 2.6, 8).toNonIndexed(); t.translate(cx + 5 * (r3 - 0.5), h + 1.3, cz - 4 * (r1 - 0.5)); geos.push(prepMassing(t, hash(b.id + 3), 0, new THREE.Color('#8A8F93'))); }
           if (h > 45) { const m = new THREE.CylinderGeometry(0.25, 0.4, 7 + r1 * 8, 5).toNonIndexed(); m.translate(cx, h + 3.5 + r1 * 4, cz); geos.push(prepMassing(m, hash(b.id + 3), 0, new THREE.Color('#9A9EA0'))); }
         }
+        if (b.h != null && b.h >= TOWER_MIN_H) tall.push(...geos.slice(first)); // real OSM height: kept for Google 3D mode
       } catch { /* degenerate footprint, skip */ }
     }
-    return mergeGeometries(geos)!;
+    return { all: mergeGeometries(geos)!, towers: tall.length ? mergeGeometries(tall) : null };
   }, []);
 
   return (
     <group>
-      <mesh geometry={skyline} material={mat} castShadow receiveShadow visible={!photoreal} />
+      <mesh geometry={skyline.all} material={mat} castShadow receiveShadow visible={!photoreal} />
+      {/* Google 3D: its Nairobi tiles are imagery on terrain with no building geometry, so the real-height OSM towers stand on the photo instead */}
+      {photoreal && skyline.towers && <mesh geometry={skyline.towers} material={mat} />}
       {heroes.map((h) => <HeroTower key={h.id} hero={h} />)}
       {!photoreal && <Streets />}
       {!photoreal && <Backdrop />}
@@ -81,7 +87,7 @@ function HeroTower({ hero: l }: { hero: Hero }) {
   const slabW = useMemo(() => { const xs = l.fp.map((p) => p[0]), zs = l.fp.map((p) => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), (Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2]; }, [l]);
   return (
     <group position={[l.x, 0, l.z]}>
-      {photoreal ? null : (() => {
+      {(() => {
         const plain = <mesh geometry={geo} material={mat} castShadow receiveShadow onClick={onClick} {...hover} />;
         const proc = hasLandmark(l.id)
           ? <Suspense fallback={<mesh geometry={geo} material={mat} castShadow onClick={onClick} {...hover} />}><group onClick={onClick} {...hover}><LandmarkModel hero={l} /></group></Suspense>
