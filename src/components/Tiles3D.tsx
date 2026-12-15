@@ -23,6 +23,9 @@ const GIB = 1024 ** 3;
 /** Share of the time-of-day sun colour mixed into the (unlit) imagery: keeps the golden/evening mood without repainting the photo orange. */
 const TINT_MIX = 0.18;
 
+/** Google 3D is optional: any failure switches it off and the page keeps rendering Studio 3D, with a short notice. */
+const giveUp = (why: unknown) => { const m = (why instanceof Error ? why.message : String(why)).slice(0, 100) || 'unknown error'; console.error('HEARTH Google 3D failed:', why); useApp.getState().setTiles({ on: false, error: m }); };
+
 /** Optional Google Photorealistic 3D Tiles via Cesium ion. Only mounted when /api/tiles-config says a token exists and the user switched it on. */
 export function Tiles3D({ token, assetId }: { token: string; assetId: string }) {
   const { scene, camera, gl, controls } = useThree(); const ref = useRef<TilesRenderer | null>(null);
@@ -49,12 +52,19 @@ export function Tiles3D({ token, assetId }: { token: string; assetId: string }) 
     });
     const onDispose = ({ scene: s }: { scene: THREE.Object3D }) => s.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) mats.delete(m.material as THREE.MeshBasicMaterial); });
     tiles.addEventListener('load-model', onModel as never); tiles.addEventListener('dispose-model', onDispose as never);
+    // tileset itself unreachable (bad token / network): nothing will ever render, so leave Google mode. Single failed tiles are ignored.
+    const onLoadError = (e: { tile: unknown; error: unknown }) => { if (!e.tile) giveUp(e.error); };
+    tiles.addEventListener('load-error', onLoadError as never);
+    // the whole canvas lost its WebGL context (GPU reset / memory pressure): drop the heavy tiles layer so Studio 3D can recover
+    const el = gl.domElement, onLost = () => giveUp('graphics context was lost');
+    el.addEventListener('webglcontextlost', onLost);
     scene.add(tiles.group); ref.current = tiles;
     (window as unknown as { __hearthTiles: TilesRenderer }).__hearthTiles = tiles;
-    return () => { tiles.removeEventListener('load-model', onModel as never); tiles.removeEventListener('dispose-model', onDispose as never); scene.remove(tiles.group); tiles.dispose(); draco.dispose(); mats.clear(); ref.current = null; };
+    return () => { el.removeEventListener('webglcontextlost', onLost); tiles.removeEventListener('load-error', onLoadError as never); tiles.removeEventListener('load-model', onModel as never); tiles.removeEventListener('dispose-model', onDispose as never); scene.remove(tiles.group); tiles.dispose(); draco.dispose(); mats.clear(); ref.current = null; };
   }, [token, assetId, scene, camera, gl, mats]);
   useFrame(() => {
     const t = ref.current; if (!t) return;
+    try {
     const c = controls as unknown as { getTarget?: (v: THREE.Vector3) => THREE.Vector3 } | null; // zoomed in on something (selected building, or user dollied close): finest tiles
     const d = c?.getTarget ? camera.position.distanceTo(c.getTarget(tgt)) : Infinity;
     t.errorTarget = d < NEAR_DIST ? ERROR_NEAR : d < MID_DIST ? ERROR_MID : ERROR_FAR;
@@ -62,6 +72,7 @@ export function Tiles3D({ token, assetId }: { token: string; assetId: string }) 
     const p = paramsAt(useApp.getState().hour), day = 1 - p.night; // dim at night, light sun-coloured tint otherwise
     tint.set(0xffffff).lerp(p.sun.clone().lerp(new THREE.Color(0xffffff), 0.35), TINT_MIX * day).multiplyScalar(0.28 + 0.72 * day);
     mats.forEach((m) => m.color.copy(tint));
+    } catch (e) { giveUp(e); } // errors in a frame callback are not seen by React boundaries
   });
   return null;
 }

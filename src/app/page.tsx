@@ -23,19 +23,26 @@ export default function Page() {
   const [sheet, setSheet] = useState(false), [gear, setGear] = useState(false);
   const fs = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); };
   const sel = selected ? heroById(selected) : null;
-  if (gl === false) return <main><Fallback reason="WebGL is not available in this browser" /></main>;
+  if (gl === false) return (
+    <main>
+      <Fallback reason="WebGL is not available in this browser" />
+      <ListingCard />
+      {panel === 'walkthrough' && <UnitView />}
+    </main>
+  );
   return (
     <main>
       {gl && <SceneBoundary><Scene /></SceneBoundary>}
       <div className="wordmark"><b>HEARTH</b><span>Nairobi CBD · offices</span></div>
       <div className="pills">
         <button className="pill" onClick={() => { select(null); win().hearthHome?.(); }}>Skyline</button>
-        {tiles.available && <div className="pill viewpill" role="group" aria-label="3D view">{([['Studio 3D', false], ['Google 3D', true]] as const).map(([t, v]) => <button key={t} className={tiles.on === v ? 'on' : ''} aria-pressed={tiles.on === v} onClick={() => { setTiles({ on: v }); try { localStorage.setItem('hearth-view', v ? 'google' : 'studio'); } catch {} }}>{t}</button>)}</div>}
+        {tiles.available && <div className="pill viewpill" role="group" aria-label="3D view">{([['Studio 3D', false], ['Google 3D', true]] as const).map(([t, v]) => <button key={t} className={tiles.on === v ? 'on' : ''} aria-pressed={tiles.on === v} onClick={() => { setTiles({ on: v, error: undefined }); try { localStorage.setItem('hearth-view', v ? 'google' : 'studio'); } catch {} }}>{t}</button>)}</div>}
         <button className={`pill ${sheet ? 'on' : ''}`} onClick={() => { setSheet(!sheet); setGear(false); }}>Explore</button>
         <DayNightCompare />
         <button className={`pill ${gear ? 'on' : ''}`} aria-label="Settings" onClick={() => { setGear(!gear); setSheet(false); }}>⚙</button>
         <button className="pill" aria-label="Fullscreen" onClick={fs}>⛶</button>
       </div>
+      {tiles.error && <div className="glass tilesnote" role="status"><span>Google 3D could not start ({tiles.error}). Showing Studio 3D instead.</span><button type="button" aria-label="Dismiss" onClick={() => setTiles({ error: undefined })}>×</button></div>}
       {gear && <div className="glass pop"><h4>Settings</h4>
         <div className="row"><span>Quality</span><div className="seg">{(['low', 'high'] as const).map((q) => <button key={q} className={quality === q ? 'on' : ''} onClick={() => setQuality(q)}>{q === 'low' ? 'Fast' : 'Rich'}</button>)}</div></div>
         <div className="row" style={{ marginTop: 10 }}><span>Units</span><div className="seg">{(['sqm', 'sqft'] as const).map((u) => <button key={u} className={units === u ? 'on' : ''} onClick={() => setUnits(u)}>{u === 'sqm' ? 'per sqm' : 'per sqft'}</button>)}</div></div>

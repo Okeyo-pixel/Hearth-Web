@@ -8,6 +8,7 @@ import { kenBurnsDrawer, loadImages, renderCut } from '@/lib/kenburns';
 import { kes, sqm } from '@/lib/format';
 import type { Job } from '@/lib/types';
 import { FloorPlan } from './FloorPlan';
+import { Guard } from './Fallback';
 
 /** Rasterise the placeholder SVG stills to PNG Files so the sample flow uses the same upload path as real photos. */
 async function sampleStills(listingId: string): Promise<File[]> {
@@ -98,8 +99,8 @@ export function UnitView() {
             )}
             {tab === 'compare' && <div className="stills">{(job?.originalPhotos ?? gallery).map((u, i) => <img key={i} src={u} alt={`Original still ${i + 1}`} />)}</div>}
             {tab === '3d' && <div className="vid">{job?.meshUrl ? (
-              <Canvas camera={{ position: [9, 6, 11], fov: 45 }}><ambientLight intensity={1.2} /><directionalLight position={[5, 8, 5]} intensity={2} />
-                <Bounds fit clip observe margin={1.3}><Room url={job.meshUrl} /></Bounds><OrbitControls makeDefault /></Canvas>
+              <Guard fallback={() => <div className="ph">The 3D proxy needs WebGL, which is not available here.</div>}><Canvas camera={{ position: [9, 6, 11], fov: 45 }}><ambientLight intensity={1.2} /><directionalLight position={[5, 8, 5]} intensity={2} />
+                <Bounds fit clip observe margin={1.3}><Room url={job.meshUrl} /></Bounds><OrbitControls makeDefault /></Canvas></Guard>
             ) : <div className="ph">3D proxy appears after generation</div>}</div>}
           </div>
           {video && <p className="muted">Style: {usedMode}. Check the clip against the original photos and discard artifacts. <a href={video} download={`hearth-${l.id}.webm`}>Download</a></p>}

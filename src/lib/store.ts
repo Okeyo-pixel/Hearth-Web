@@ -6,7 +6,7 @@ type S = {
   tod: TimeOfDay; setTod: (t: TimeOfDay) => void;
   hour: number; setHour: (h: number) => void;
   clusters: Record<string, { lead: boolean; count: number }>; setClusters: (c: Record<string, { lead: boolean; count: number }>) => void;
-  tiles: { available: boolean; token?: string; assetId?: string; on: boolean }; setTiles: (t: Partial<S['tiles']>) => void;
+  tiles: { available: boolean; token?: string; assetId?: string; on: boolean; error?: string }; setTiles: (t: Partial<S['tiles']>) => void;
   units: 'sqm' | 'sqft'; setUnits: (u: 'sqm' | 'sqft') => void;
   quality: 'low' | 'high'; setQuality: (q: 'low' | 'high') => void;
   selected: string | null; floor: number | null;

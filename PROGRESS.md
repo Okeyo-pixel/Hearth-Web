@@ -128,3 +128,9 @@ Nano Banana (Gemini image model): a Gemini Plus consumer subscription does not g
 - **Explore button:** `button.pill:hover:not(:disabled)` (white background) out-ranked `button.pill.on` (white text), so hovering the open Explore button gave white on white. Hover rule now excludes `.on`.
 - Debug handles: `window.__hearthTiles` (TilesRenderer), `__hearthCam`, `__hearthGL`.
 - Not checked: phone, Studio 3D after the dome change (the dome is shared), a production-build fps number.
+
+## WebGL start-up hardening + Google 3D isolation + interactive fallback
+- **Context creation:** react-three-fiber defaults to `powerPreference: 'high-performance'` (HEARTH's own code never set it); the Canvas now passes `powerPreference: 'default'` (checked live: `getContextAttributes().powerPreference === 'default'`). three r170 only requests `webgl2` (WebGLRenderer.js: no WebGL1 path), so a browser with WebGL1 only cannot run the scene whatever we do; the pre-flight (`hasWebGL`) still accepts webgl2 OR webgl and the scene's boundary reports three's real error message.
+- **Pre-flight:** every probe context is released with `WEBGL_lose_context` (40 probes in a row left the real scene context alive).
+- **Google 3D isolation:** `Tiles3D` is wrapped in its own `Guard` (Fallback.tsx). Render/effect errors, a failed tileset load (`load-error` with no tile), a frame-callback exception, or `webglcontextlost` all switch Google 3D off (`tiles.on=false`, `tiles.error` set) and show a dismissable notice; Studio 3D keeps rendering. Clicking the pill again retries. Tested: simulated tiles crash on mount (temporary throw, removed) and a simulated context-loss event.
+- **Fallback rows:** each office row is a button that calls `select(id, firstFloor)`; the no-WebGL page now also renders `ListingCard` and `UnitView`, so rates, specs and the floor-plan view work without WebGL. UnitView's 3D-proxy canvas is guarded too. Tested with `?nogl`.

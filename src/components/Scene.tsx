@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { City } from './City';
 import { Tiles3D } from './Tiles3D';
+import { Guard } from './Fallback';
 import { live, paramsAt } from './tod';
 import { useApp } from '@/lib/store';
 import { heroes } from '@/lib/data';
@@ -164,12 +165,13 @@ export function Scene() {
     w.hearthZoom = (d) => { void controls.current?.dolly(d, true); };
   }, [flyTo]);
   return (
-    <><div className="cv"><Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 2, far: 16000 }} gl={{ antialias: false, preserveDrawingBuffer: true }} onPointerMissed={() => useApp.getState().select(null)}>
+    <><div className="cv"><Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 2, far: 16000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'default' }} onPointerMissed={() => useApp.getState().select(null)}>
       <PerformanceMonitor onDecline={() => { setDpr(1); useApp.getState().setQuality('low'); }} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <AdaptiveDpr pixelated={false} />
       <Lights onNight={setNight} onReady={() => setReady(true)} />
       <City />
-      {tiles.on && tiles.token && <Tiles3D token={tiles.token} assetId={tiles.assetId ?? '2275207'} />}
+      {/* Google 3D is isolated: if it throws or loses its context it switches itself off (Studio 3D keeps rendering) instead of killing the canvas */}
+      {tiles.on && tiles.token && <Guard key={tiles.token} fallback={() => null} onError={(m) => useApp.getState().setTiles({ on: false, error: m })}><Tiles3D token={tiles.token} assetId={tiles.assetId ?? '2275207'} /></Guard>}
       <CameraControls ref={controls as never} makeDefault minDistance={40} maxDistance={tiles.on ? 8000 : 2600} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.25} draggingSmoothTime={0.12} dollyToCursor />
       <CameraRig controls={controls} tiles={tiles.on} />
       <Clusterer />
